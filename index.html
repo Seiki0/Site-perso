@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MémoSquare : Notes & Fichiers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2'%3E%3Cpath d='M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/%3E%3Cpath d='m18.5 2.5 3 3L12 15l-4 1 1-4z'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Scripts Externes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+
+    <!-- Configuration Tailwind et Thèmes dynamiques -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        app: {
+                            bg: 'var(--color-bg)',
+                            sidebar: 'var(--color-sidebar)',
+                            surface: 'var(--color-surface)',
+                            border: 'var(--color-border)',
+                            text: 'var(--color-text)',
+                            muted: 'var(--color-muted)',
+                            primary: 'var(--color-primary)',
+                            'primary-hover': 'var(--color-primary-hover)',
+                            hover: 'var(--color-hover)',
+                            card: 'var(--color-card)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="h-screen w-full flex flex-row overflow-hidden selection:bg-app-primary selection:text-white relative">
+
+    <!-- Definitions SVG -->
+    <svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="ui-icon-notes" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol>
+        <symbol id="ui-icon-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></symbol>
+        <symbol id="ui-icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></symbol>
+        <symbol id="ui-icon-pin" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></symbol>
+        <symbol id="ui-icon-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+        <symbol id="ui-icon-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></symbol>
+        <symbol id="ui-icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></symbol>
+        <symbol id="ui-icon-audio" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></symbol>
+        <symbol id="ui-icon-video" viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"></rect><path d="m17 10 5-3v10l-5-3zM8 9l5 3-5 3z"></path></symbol>
+        <symbol id="ui-icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"></path></symbol>
+        <symbol id="ui-icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16m6-16v16"></path></symbol>
+        <symbol id="ui-icon-compressed" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 8v2m0 2v2m0 2v2m-1-7h2m-2 4h2"></path></symbol>
+        <symbol id="ui-icon-design" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.7-4.3 1.5 1.5 0 0 1 1-2.7H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8z"></path></symbol>
+        <symbol id="ui-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+        <symbol id="ui-icon-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></symbol>
+        <symbol id="ui-icon-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+
+        <symbol id="ui-icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></symbol>
+        <symbol id="ui-icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></symbol>
+        <symbol id="ui-icon-theme" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"></rect><path d="M6 10v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4M12 16v6"></path></symbol>
+        <symbol id="ui-icon-add" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M12 8v8M8 12h8"></path></symbol>
+        <symbol id="ui-icon-back" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"></path></symbol>
+        <symbol id="ui-icon-bold" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"></path></symbol>
+        <symbol id="ui-icon-italic" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5m10-16-6 16"></path></symbol>
+        <symbol id="ui-icon-strike" viewBox="0 0 24 24"><path d="M16 4h-4a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8h-4M4 12h16"></path></symbol>
+        <symbol id="ui-icon-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path></symbol>
+        <symbol id="ui-icon-h1" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 12l2-2v8"></path></symbol>
+        <symbol id="ui-icon-h2" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 11a2 2 0 1 1 4 0c0 2-4 5-4 7h4"></path></symbol>
+        <symbol id="ui-icon-h3" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 10h3.5L19 14h1.5a2 2 0 1 1 0 4H17"></path></symbol>
+        <symbol id="ui-icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="3.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="3.5" cy="18" r="1.5" fill="currentColor" stroke="none"></circle></symbol>
+        <symbol id="ui-icon-quote" viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1zM15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"></path></symbol>
+        <symbol id="ui-icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></symbol>
+        <symbol id="ui-icon-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+        <symbol id="ui-icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></symbol>
+        <symbol id="ui-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></symbol>
+        <symbol id="ui-icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></symbol>
+        <symbol id="ui-icon-cloud-upload" viewBox="0 0 24 24"><path d="M20 16.2A5 5 0 0 0 18 6.4 7 7 0 0 0 4.3 9 4.5 4.5 0 0 0 5 18h3"></path><path d="m12 12-4 4m4-4 4 4m-4-4v9"></path></symbol>
+        <symbol id="ui-icon-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"></path></symbol>
+        <symbol id="ui-icon-minimize" viewBox="0 0 24 24"><path d="M8 3v5H3m13-5v5h5M3 16h5v5m13-5h-5v5"></path></symbol>
+    </svg>
+
+    <!-- Global Overlays -->
+    <div class="global-drop-overlay fixed inset-0 z-[9999] hidden flex-col items-center justify-center pointer-events-none border-4 border-dashed border-app-primary m-4 rounded-2xl" id="globalDropOverlay">
+        <div class="bg-app-card p-10 rounded-2xl text-center shadow-2xl flex flex-col items-center border border-app-border">
+            <svg class="w-16 h-16 text-app-primary mb-4 animate-bounce stroke-current" viewBox="0 0 24 24"><path d="M20 16.2A5 5 0 0 0 18 6.4 7 7 0 0 0 4.3 9 4.5 4.5 0 0 0 5 18h3"></path><path d="m12 12-4 4m4-4 4 4m-4-4v9"></path></svg>
+            <h2 class="text-xl font-bold text-app-text mb-2">Déposez vos fichiers ici</h2>
+            <p class="text-sm text-app-muted">Ils seront automatiquement uploadés dans votre bibliothèque.</p>
+        </div>
+    </div>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <div class="command-palette-overlay fixed inset-0 z-[2500] hidden items-start justify-center pt-[14vh]" id="commandPaletteOverlay" onclick="if(event.target===this) fermerCommandPalette()">
+        <div class="w-full max-w-2xl bg-app-card border border-app-border rounded-xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="p-4 border-b border-app-border flex items-center gap-3">
+                <svg class="w-5 h-5 text-app-muted stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                <input type="text" id="commandSearchInput" class="flex-1 bg-transparent border-none text-app-text outline-none text-base" placeholder="Rechercher une note ou un fichier..." oninput="onCommandSearch(this.value)">
+                <span class="text-xs font-semibold text-app-muted bg-app-hover px-2 py-1 rounded">Echap</span>
+            </div>
+            <div class="max-h-96 overflow-y-auto p-2 flex flex-col gap-1" id="commandResultsList"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-[3000] flex flex-col gap-2 w-full max-w-md pointer-events-none px-4"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- =========================================
+         1. SIDEBAR (Navigation gauche)
+         ========================================= -->
+    <aside id="appSidebar" class="w-64 h-full bg-app-sidebar border-r border-app-border flex flex-col shrink-0 theme-transition absolute md:relative z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+        <!-- Logo -->
+        <div class="h-16 flex items-center px-6 gap-3 mb-2 mt-2 group cursor-pointer" onclick="switchMainTab('dashboard')">
+            <svg class="w-10 h-10 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 10C4 6.68629 6.68629 4 10 4H18V18H4V10Z" fill="#2dd4bf"/>
+                <path d="M22 4H30C33.3137 4 36 6.68629 36 10V18H22V4Z" fill="#14b8a6"/>
+                <path d="M4 22H18V36H10C6.68629 36 4 33.3137 4 30V22Z" fill="#0d9488"/>
+                <path d="M22 22H36V30C36 33.3137 33.3137 36 30 36H22V22Z" fill="#0f766e"/>
+            </svg>
+            <span class="font-black text-2xl tracking-tighter text-app-text">memosquare</span>
+        </div>
+
+        <div class="px-4 mb-4">
+            <button onclick="ouvrirCommandPalette()" class="w-full flex items-center justify-between px-3 py-2 bg-app-bg border border-app-border text-app-muted rounded-lg text-sm hover:border-app-primary hover:text-app-text transition-colors">
+                <div class="flex items-center gap-2"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg> Rechercher...</div>
+                <span class="text-xs bg-app-hover px-1.5 py-0.5 rounded font-semibold">Ctrl K</span>
+            </button>
+        </div>
+
+        <!-- Bouton Nouveau -->
+        <div class="px-4 mb-4">
+            <button onclick="creerNouvelleNote()" class="w-full flex items-center justify-center gap-2 bg-app-primary hover:bg-app-primary-hover text-white font-medium py-2.5 px-4 rounded-xl shadow-sm transition-colors theme-transition">
+                <svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Créer une note
+            </button>
+        </div>
+
+        <!-- Navigation Principale -->
+        <nav class="flex-1 px-3 space-y-1 overflow-y-auto">
+            <div class="text-xs font-semibold text-app-muted uppercase tracking-wider px-3 mb-2 mt-2">Espace de travail</div>
+            <button id="navItemDashboard" onclick="switchMainTab('dashboard')" class="w-full flex items-center gap-3 px-3 py-2 text-app-muted hover:bg-app-hover hover:text-app-text font-medium rounded-lg transition-colors group">
+                <svg class="w-5 h-5 stroke-current group-hover:text-app-primary transition-colors" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Tableau de bord
+            </button>
+            <button id="navItemNotes" onclick="switchMainTab('notes')" class="w-full flex items-center justify-between px-3 py-2 text-app-text bg-app-hover font-medium rounded-lg theme-transition active:bg-app-primary-light">
+                <div class="flex items-center gap-3"><svg class="w-5 h-5 stroke-current text-app-primary" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> Mes Notes</div>
+                <span class="text-xs font-semibold bg-app-bg px-2 py-0.5 rounded-full" id="sidebarNotesCount">0</span>
+            </button>
+            <button id="navItemFiles" onclick="switchMainTab('files')" class="w-full flex items-center justify-between px-3 py-2 text-app-muted hover:bg-app-hover hover:text-app-text font-medium rounded-lg transition-colors group">
+                <div class="flex items-center gap-3"><svg class="w-5 h-5 stroke-current group-hover:text-app-primary transition-colors" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> Fichiers</div>
+                <span class="text-xs font-semibold bg-app-hover px-2 py-0.5 rounded-full" id="sidebarFilesCount">0</span>
+            </button>
+            <button id="navItemTrash" onclick="switchMainTab('trash')" class="w-full flex items-center justify-between px-3 py-2 text-app-muted hover:bg-app-hover hover:text-app-text font-medium rounded-lg transition-colors group">
+                <span class="flex items-center gap-3"><svg class="w-5 h-5 stroke-current group-hover:text-app-primary transition-colors" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Corbeille</span>
+                <span class="text-xs font-semibold bg-app-hover px-2 py-0.5 rounded-full" id="sidebarTrashCount">0</span>
+            </button>
+
+            <div class="pt-4 pb-1 px-3"><span class="text-xs font-semibold text-app-muted uppercase tracking-wider">Notes Favoris</span></div>
+            <div id="sidebarFavoritesList" class="px-2 pb-2">
+                <div class="text-xs text-app-muted px-2 py-1 italic">Aucune note favorite</div>
+            </div>
+
+            <div class="pt-2 pb-1 px-3"><span class="text-xs font-semibold text-app-muted uppercase tracking-wider">Fichiers Favoris</span></div>
+            <div id="sidebarFavoriteFilesList" class="px-2 pb-2">
+                <div class="text-xs text-app-muted px-2 py-1 italic">Aucun fichier favori</div>
+            </div>
+
+            <div class="pt-2 pb-1 px-3"><span class="text-xs font-semibold text-app-muted uppercase tracking-wider">Filtres Fichiers</span></div>
+            <button class="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-app-muted hover:bg-app-hover hover:text-app-text rounded-lg transition-colors group sidebar-filter-btn" data-file-filter="all" onclick="switchMainTab('files'); filtrerFichiersParCategorie('all');">
+                <svg class="w-4 h-4 stroke-current text-app-primary" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> Tous
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-app-muted hover:bg-app-hover hover:text-app-text rounded-lg transition-colors group sidebar-filter-btn" data-file-filter="image" onclick="switchMainTab('files'); filtrerFichiersParCategorie('image');">
+                <svg class="w-4 h-4 stroke-current text-app-primary" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg> Images
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-app-muted hover:bg-app-hover hover:text-app-text rounded-lg transition-colors group sidebar-filter-btn" data-file-filter="doc" onclick="switchMainTab('files'); filtrerFichiersParCategorie('doc');">
+                <svg class="w-4 h-4 stroke-current text-app-primary" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg> Documents
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-app-muted hover:bg-app-hover hover:text-app-text rounded-lg transition-colors group sidebar-filter-btn" data-file-filter="compressed" onclick="switchMainTab('files'); filtrerFichiersParCategorie('compressed');">
+                <svg class="w-4 h-4 stroke-current text-app-primary" viewBox="0 0 24 24"><use href="#ui-icon-compressed"></use></svg> Fichiers compressés
+            </button>
+        </nav>
+
+        <!-- Bas Sidebar -->
+        <div class="p-4 border-t border-app-border space-y-4">
+            <button id="themeToggle" class="w-full flex items-center gap-3 px-3 py-2 text-app-muted hover:bg-app-hover hover:text-app-text font-medium rounded-lg transition-colors group">
+                <svg class="w-5 h-5 stroke-current group-hover:text-app-primary transition-colors" viewBox="0 0 24 24"><path d="M17 2v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V2"></path><path d="M19 8h-2c-1.1 0-2 .9-2 2v4c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2v-4c0-1.1-.9-2-2-2H1"></path><path d="M12 18v4"></path></svg>
+                <span id="themeText">Thème: Midnight</span>
+            </button>
+            <div class="px-3">
+                <div class="flex items-center gap-2 text-xs font-medium text-app-muted">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]"></span> Cloud Connecté
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =========================================
+         2. MAIN AREA (Contenu central dynamique)
+         ========================================= -->
+    <main class="flex-1 h-full flex flex-col min-w-0 bg-app-bg theme-transition relative">
+        <!-- Topbar Mobile -->
+        <header class="h-16 px-4 md:px-8 flex items-center justify-between border-b border-app-border shrink-0 bg-app-card md:bg-transparent z-10">
+            <div class="flex items-center gap-3">
+                <button class="md:hidden p-2 text-app-muted hover:bg-app-hover rounded-lg" onclick="toggleMobileSidebar(true)"><svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+                <h1 class="text-xl md:text-2xl font-bold text-app-text flex items-center gap-2" id="breadcrumbTitle">
+                    <svg class="w-6 h-6 stroke-current text-app-primary" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> Mes Notes
+                </h1>
+            </div>
+            <span class="hidden text-xs md:text-sm text-app-muted" id="dashStats" aria-live="polite">0 notes • 0 fichiers • 0 o utilisés</span>
+        </header>
+
+        <!-- 2.A TAB: DASHBOARD -->
+          <section class="dash-tab-content dash-main dash-flex-1 dash-h-full dash-flex dash-flex-col dash-min-w-0 dash-bg-app-bg dash-theme-transition dash-relative" id="tabContentDashboard" aria-label="Tableau de bord">
+            <!-- Contenu défilant -->
+            <div class="dash-flex-1 dash-overflow-y-auto dash-p-8 dash-space-y-10 dash-pb-24">
+              <!-- Barre d'actions rapides -->
+              <section class="dash-actions-section" aria-label="Actions rapides">
+                <div class="dash-quick-actions">
+                  <button type="button" class="dash-quick-btn dash-quick-btn-primary" onclick="switchMainTab('notes'); creerNouvelleNote()">
+                    <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Nouvelle note</span>
+                  </button>
+                  <button type="button" class="dash-quick-btn" onclick="switchMainTab('files'); document.getElementById('fileUploadInput').click()">
+                    <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M20 16.2A5 5 0 0 0 18 6.4 7 7 0 0 0 4.3 9 4.5 4.5 0 0 0 5 18h3"></path><path d="m12 12-4 4m4-4 4 4m-4-4v9"></path></svg>
+                    <span>Importer un fichier</span>
+                  </button>
+                  <button type="button" class="dash-quick-btn" onclick="ouvrirCommandPalette()">
+                    <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                    <span>Recherche globale</span>
+                    <kbd class="dash-kbd">Ctrl K</kbd>
+                  </button>
+                </div>
+
+                <!-- Cartes de statistiques cliquables -->
+                <div class="dash-stats-grid">
+                  <button type="button" class="dash-stat-card" onclick="switchMainTab('notes')" aria-label="Voir toutes les notes">
+                    <div class="dash-stat-icon">
+                      <svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </div>
+                    <div class="dash-stat-info">
+                      <span class="dash-stat-label">Notes actives</span>
+                      <strong class="dash-stat-value" id="dashStatNotesCount">0</strong>
+                      <span class="dash-stat-sub" id="dashStatNotesPinned">0 en favoris</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="dash-stat-card" onclick="switchMainTab('files'); filtrerFichiersParCategorie('all')" aria-label="Voir tous les fichiers">
+                    <div class="dash-stat-icon">
+                      <svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <div class="dash-stat-info">
+                      <span class="dash-stat-label">Fichiers partagés</span>
+                      <strong class="dash-stat-value" id="dashStatFilesCount">0</strong>
+                      <span class="dash-stat-sub" id="dashStatFilesFav">0 en favoris</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="dash-stat-card" onclick="switchMainTab('files')" aria-label="Gérer le stockage">
+                    <div class="dash-stat-icon">
+                      <svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><path d="M20 16.2A5 5 0 0 0 18 6.4 7 7 0 0 0 4.3 9 4.5 4.5 0 0 0 5 18h3"></path><path d="m12 12-4 4m4-4 4 4m-4-4v9"></path></svg>
+                    </div>
+                    <div class="dash-stat-info">
+                      <span class="dash-stat-label">Stockage utilisé</span>
+                      <strong class="dash-stat-value" id="dashStatStorageSize">0 o</strong>
+                      <span class="dash-stat-sub">Espace cloud partagé</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="dash-stat-card" onclick="switchMainTab('trash')" aria-label="Ouvrir la corbeille">
+                    <div class="dash-stat-icon">
+                      <svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </div>
+                    <div class="dash-stat-info">
+                      <span class="dash-stat-label">Corbeille</span>
+                      <strong class="dash-stat-value" id="dashStatTrashCount">0</strong>
+                      <span class="dash-stat-sub">Éléments récupérables</span>
+                    </div>
+                  </button>
+                </div>
+              </section>
+
+              <!-- Section Notes Récentes -->
+              <section>
+                <div class="dash-section-header">
+                  <h2 class="dash-text-lg dash-font-semibold dash-text-app-text">Notes Récentes</h2>
+                  <button type="button" class="dash-link-btn" onclick="switchMainTab('notes')">Voir tout →</button>
+                </div>
+                <div class="dash-grid dash-grid-cols-1 dash-md-grid-cols-2 dash-lg-grid-cols-3 dash-gap-6" id="dashNotesList"></div>
+              </section>
+
+              <!-- Section Fichiers Récents -->
+              <section>
+                <div class="dash-section-header">
+                  <h2 class="dash-text-lg dash-font-semibold dash-text-app-text">Fichiers Récents</h2>
+                  <button type="button" class="dash-link-btn" onclick="switchMainTab('files')">Voir tout →</button>
+                </div>
+                <div class="dash-grid dash-grid-cols-2 dash-md-grid-cols-3 dash-lg-grid-cols-4 dash-gap-6" id="dashFilesList"></div>
+              </section>
+            </div>
+
+              <!-- Floating Action Button (Mobile only simulé ici) -->
+            <button class="dash-lg-hidden dash-absolute dash-bottom-6 dash-right-6 dash-w-14 dash-h-14 dash-bg-app-primary dash-hover-bg-app-primary-hover dash-text-white dash-rounded-full dash-flex dash-items-center dash-justify-center dash-shadow-lg dash-transition-transform dash-hover-translate-y-1" onclick="switchMainTab('notes'); creerNouvelleNote()" title="Nouvelle note" aria-label="Nouvelle note">
+              <svg class="dash-w-6 dash-h-6 dash-stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
+            <template id="dashNoteCardTemplate">
+              <article class="dash-bg-app-card dash-border dash-border-app-border dash-hover-border-app-muted dash-rounded-xl dash-p-5 dash-cursor-pointer dash-transition-all dash-hover-shadow-md dash-relative dash-theme-transition" tabindex="0" role="button">
+                <button class="dash-favorite-action" type="button" data-dash-slot="favorite" aria-label="Ajouter aux favoris" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                <h3 class="dash-font-bold dash-text-app-text dash-mb-2 dash-pr-6 dash-truncate" data-dash-slot="title"></h3>
+                <p class="dash-text-sm dash-text-app-muted dash-line-clamp-3 dash-mb-4" data-dash-slot="preview"></p>
+                <div class="dash-text-xs dash-text-app-muted dash-font-medium" data-dash-slot="date"></div>
+              </article>
+            </template>
+            <template id="dashFileCardTemplate">
+              <article class="dash-bg-app-card dash-border dash-border-app-border dash-hover-border-app-muted dash-rounded-xl dash-p-4 dash-flex dash-flex-col dash-items-center dash-text-center dash-cursor-pointer dash-transition-all dash-hover-shadow-md dash-theme-transition dash-relative" tabindex="0" role="button">
+                <button class="dash-favorite-action" type="button" data-dash-slot="favorite" aria-label="Ajouter aux favoris" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                <div class="dash-w-full dash-h-20 dash-bg-app-border dash-rounded-lg dash-mb-3 dash-overflow-hidden" data-dash-slot="image-preview" hidden>
+                  <img class="dash-w-full dash-h-full dash-object-cover dash-opacity-80" alt="Aperçu du fichier">
+                </div>
+                <div class="dash-w-16 dash-h-16 dash-bg-rose-500-10 dash-rounded-xl dash-flex dash-items-center dash-justify-center dash-mb-3" data-dash-slot="file-type">
+                  <span class="dash-text-rose-500 dash-font-bold dash-text-xl" data-dash-slot="extension"></span>
+                </div>
+                <h3 class="dash-text-sm dash-font-medium dash-text-app-text dash-w-full dash-truncate" data-dash-slot="name"></h3>
+                <span class="dash-text-xs dash-text-app-muted dash-mt-1" data-dash-slot="size"></span>
+                <span class="dash-text-xs dash-text-app-muted dash-mt-1" data-dash-slot="date"></span>
+              </article>
+            </template>
+            <template id="dashEmptyStateTemplate">
+              <div class="empty-state dash-empty-state"></div>
+            </template>
+            <template id="dashSkeletonTemplate">
+              <div class="skeleton-card dash-skeleton-card" aria-hidden="true">
+                <div class="skeleton-line title"></div>
+                <div class="skeleton-line subtitle"></div>
+                <div class="skeleton-line date"></div>
+              </div>
+            </template>
+            </section>
+
+        <!-- 2.B TAB: FILES -->
+        <div id="tabContentFiles" class="tab-content flex-1 flex-col overflow-y-auto p-4 md:p-8 space-y-6 pb-24">
+            <!-- Zone Upload -->
+            <div class="bg-app-card border border-dashed border-app-border hover:border-app-primary hover:bg-app-primary/5 rounded-xl p-8 text-center cursor-pointer transition-colors" onclick="document.getElementById('fileUploadInput').click()" id="dropZone">
+                <input type="file" id="fileUploadInput" class="hidden" multiple onchange="onFileSelected(this.files)">
+                <svg class="w-12 h-12 stroke-current text-app-primary mx-auto mb-3" viewBox="0 0 24 24"><path d="M20 16.2A5 5 0 0 0 18 6.4 7 7 0 0 0 4.3 9 4.5 4.5 0 0 0 5 18h3"></path><path d="m12 12-4 4m4-4 4 4m-4-4v9"></path></svg>
+                <h3 class="text-lg font-semibold text-app-text mb-1">Glissez vos fichiers ici</h3>
+                <p class="text-sm text-app-muted mb-4">Images, PDF, Archives, Audio & Vidéo</p>
+                <button class="bg-app-primary hover:bg-app-primary-hover text-white px-5 py-2 rounded-lg font-medium transition-colors" onclick="event.stopPropagation(); document.getElementById('fileUploadInput').click()">Parcourir</button>
+                <div id="uploadProgress" class="mt-3 text-sm font-semibold text-app-primary hidden"></div>
+            </div>
+
+            <!-- Liste Fichiers -->
+            <div class="bg-app-card border border-app-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+                <div class="p-4 border-b border-app-border flex flex-wrap items-center justify-between gap-3 bg-app-sidebar">
+                    <h2 class="font-bold text-app-text">Bibliothèque <span id="filesCountBadge">0 fichier</span></h2>
+                    <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-[200px]">
+                        <div class="file-search-wrapper">
+                            <svg class="w-4 h-4 file-search-icon stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                            <input type="text" id="fileSearchInput" class="file-search-input" placeholder="Filtrer les fichiers..." oninput="onFileSearch(this.value)" aria-label="Filtrer les fichiers par nom">
+                            <button type="button" id="clearFileSearchBtn" class="file-search-clear hidden" onclick="resetFileSearch()" title="Effacer la recherche" aria-label="Effacer la recherche">
+                                <svg class="w-3.5 h-3.5 stroke-current" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                        <div class="flex bg-app-bg p-1 rounded-lg border border-app-border shrink-0">
+                            <button id="btnViewGrid" onclick="setFilesViewMode('grid')" class="p-1.5 rounded text-app-muted hover:text-app-text active:bg-app-card" title="Vue grille" aria-label="Vue grille"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
+                            <button id="btnViewList" onclick="setFilesViewMode('list')" class="p-1.5 rounded text-app-muted hover:text-app-text" title="Vue liste" aria-label="Vue liste"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><circle cx="3.5" cy="6" r="1.5"></circle><circle cx="3.5" cy="12" r="1.5"></circle><circle cx="3.5" cy="18" r="1.5"></circle></svg></button>
+                        </div>
+                        <button id="refreshFilesBtn" onclick="chargerFichiers()" class="p-2 bg-app-bg border border-app-border text-app-muted hover:text-app-text rounded-lg shrink-0" title="Actualiser" aria-label="Actualiser les fichiers"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
+                    </div>
+                </div>
+                <div class="favorites-setup-notice" id="sharedFavoritesNotice" role="status" hidden>Les favoris partagés ne sont pas configurés. Exécutez le script <code>supabase_shared_file_favorites.sql</code> dans Supabase pour activer cette fonction.</div>
+                <div class="p-4 grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" id="filesListContainer">
+                    <!-- Fichiers rendus ici -->
+                </div>
+            </div>
+        </div>
+
+        <div id="tabContentTrash" class="tab-content flex-1 flex-col overflow-y-auto p-4 md:p-8 space-y-6 pb-24">
+            <section class="bg-app-card border border-app-border rounded-xl shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-app-border flex items-center justify-between bg-app-sidebar">
+                    <h2 class="font-bold text-app-text">Corbeille <span class="text-sm font-medium text-app-muted" id="trashCount">0 élément</span></h2>
+                    <span class="text-xs text-app-muted">La suppression définitive se fait depuis cette vue.</span>
+                </div>
+                <div class="trash-list" id="trashListContainer"></div>
+            </section>
+        </div>
+
+        <!-- 2.C TAB: NOTES (Liste + Editor Panel inclus ici pour Desktop) -->
+        <div id="tabContentNotes" class="tab-content flex-1 h-full flex overflow-hidden">
+            <!-- Colonne Liste de Notes -->
+            <div class="w-full lg:w-80 border-r border-app-border bg-app-surface flex flex-col h-full shrink-0 relative z-10" id="notesListColumn">
+                <div class="p-4 border-b border-app-border bg-app-sidebar flex items-center justify-between">
+                    <span class="font-bold text-sm text-app-text" id="notesListTitleBadge">Notes</span>
+                    <button onclick="creerNouvelleNote()" class="text-xs bg-app-primary text-white px-2.5 py-1.5 rounded-md hover:bg-app-primary-hover flex items-center gap-1"><svg class="w-3 h-3 stroke-current" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Nouvelle</button>
+                </div>
+                <div class="p-3 border-b border-app-border bg-app-sidebar">
+                    <div class="relative">
+                        <svg class="w-4 h-4 absolute left-3 top-2.5 text-app-muted stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                        <input type="text" id="noteSearchInput" class="w-full bg-app-bg border border-app-border text-sm text-app-text rounded-lg pl-9 pr-3 py-2 outline-none focus:border-app-primary" placeholder="Filtrer les notes..." oninput="onNoteSearch(this.value)">
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3 space-y-2" id="notesListContainer">
+                    <!-- Notes rendues ici -->
+                </div>
+            </div>
+
+            <!-- Colonne Editor Panel (Visible Desktop, Absolute Mobile) -->
+            <aside id="noteEditorWrapper" class="right-editor-panel note-editor-wrapper flex-1 bg-app-surface flex flex-col h-full shadow-2xl relative z-20 theme-transition">
+                <!-- En-tête -->
+                <div class="h-[68px] px-3 sm:px-4 flex items-center justify-between gap-2 border-b border-app-border shrink-0 bg-app-card">
+                    <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 overflow-hidden">
+                        <button class="lg:hidden p-2 text-app-muted hover:bg-app-hover rounded-lg shrink-0" onclick="fermerEditeurMobile()" title="Retour aux notes" aria-label="Retour aux notes"><svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                        <input type="text" id="noteTitleInput" maxlength="80" class="text-lg sm:text-xl md:text-2xl font-bold text-app-text bg-transparent border-none outline-none flex-1 min-w-0 truncate placeholder-app-muted" placeholder="Titre de la note..." oninput="onNoteTitleChange()">
+                    </div>
+                    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                        <div class="save-status-container flex items-center gap-1.5 text-xs font-medium text-app-muted mr-1 sm:mr-2" title="Statut de sauvegarde">
+                            <span class="save-status-icon" id="saveStatusIcon"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span>
+                            <span id="saveStatusText" class="hidden sm:inline">Enregistré</span>
+                        </div>
+                        <button class="p-1.5 sm:p-2 text-app-muted hover:text-app-primary hover:bg-app-hover rounded-lg transition-colors" id="pinActiveNoteBtn" onclick="togglePinActiveNote()" title="Ajouter aux favoris" aria-label="Ajouter aux favoris" aria-pressed="false"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                        <button id="noteFullscreenBtn" class="hidden md:inline-flex p-2 text-app-muted hover:text-app-primary hover:bg-app-hover rounded-lg transition-colors" onclick="toggleNoteFullscreen()" title="Plein écran" aria-label="Passer la note en plein écran" aria-pressed="false"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"></path></svg></button>
+                        <button class="p-1.5 sm:p-2 text-app-muted hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors" onclick="supprimerNoteActive()" title="Supprimer la note" aria-label="Supprimer la note"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                    </div>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="px-4 py-2 border-b border-app-border flex items-center flex-wrap gap-2 bg-app-bg shrink-0">
+                    <div class="flex items-center gap-1 bg-app-card border border-app-border rounded-lg p-1">
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('**', '**')" title="Gras" aria-label="Gras"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('*', '*')" title="Italique" aria-label="Italique"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5m10-16-6 16"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('~~', '~~')" title="Barré" aria-label="Barré"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M16 4h-4a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8h-4M4 12h16"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('`', '`')" title="Code en ligne" aria-label="Code en ligne"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('```\n', '\n```')" title="Bloc de code" aria-label="Bloc de code"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m10 9-3 3 3 3m4 0 3-3-3-3"></path></svg></button>
+                    </div>
+                    <div class="flex items-center gap-1 bg-app-card border border-app-border rounded-lg p-1">
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('# ', '')" title="Titre 1" aria-label="Titre 1"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 12l2-2v8"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('## ', '')" title="Titre 2" aria-label="Titre 2"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 11a2 2 0 1 1 4 0c0 2-4 5-4 7h4"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('### ', '')" title="Titre 3" aria-label="Titre 3"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M4 12h8M4 18V6M12 18V6M17 10h3.5L19 14h1.5a2 2 0 1 1 0 4H17"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('- ', '')" title="Liste à puces" aria-label="Liste à puces"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r="1.5" fill="currentColor"></circle><circle cx="3.5" cy="12" r="1.5" fill="currentColor"></circle><circle cx="3.5" cy="18" r="1.5" fill="currentColor"></circle></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('1. ', '')" title="Liste numérotée" aria-label="Liste numérotée"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 5h1v3m-1 4h2l-2 2h2m-2 3c0-1 2-1 2 0s-2 1-2 2h2"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('- [ ] ', '')" title="Liste de tâches" aria-label="Liste de tâches"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><path d="m4.5 6.5 1 1 2-2M13 6h8M3 17h7m3 0h8"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('> ', '')" title="Citation" aria-label="Citation"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('[', '](https://)')" title="Lien" aria-label="Lien"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('![', '](url)')" title="Image" aria-label="Image"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg></button>
+                        <button type="button" class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-md transition-colors" onmousedown="event.preventDefault()" onclick="insererMarkdown('\n---\n', '')" title="Séparateur horizontal" aria-label="Séparateur horizontal"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M4 12h16"></path></svg></button>
+                    </div>
+                    <div class="flex-1"></div>
+                    <div class="flex items-center gap-1"><button class="px-2 py-1.5 text-xs text-app-muted" onclick="exporterNote('md')">.md</button><button class="px-2 py-1.5 text-xs text-app-muted" onclick="exporterNote('txt')">.txt</button></div>
+                    <div class="flex items-center gap-1 bg-app-card border border-app-border rounded-lg p-1 text-xs font-semibold">
+                        <button type="button" class="editor-mode-button px-2 py-1.5 rounded-md text-app-muted hover:text-app-text hover:bg-app-hover active" id="btnModeEdit" onclick="changerModeVue('edit')">Éditer</button>
+                        <button type="button" class="editor-mode-button px-2 py-1.5 rounded-md text-app-muted hover:text-app-text hover:bg-app-hover" id="btnModeSplit" onclick="changerModeVue('split')">Partagé</button>
+                        <button type="button" class="editor-mode-button px-2 py-1.5 rounded-md text-app-muted hover:text-app-text hover:bg-app-hover" id="btnModePreview" onclick="changerModeVue('preview')">Aperçu</button>
+                    </div>
+                </div>
+
+                <!-- Zone Texte -->
+                <div class="flex-1 flex flex-row overflow-hidden relative" id="editorBodyContainer">
+                    <div class="floating-bubble-menu" id="floatingBubbleMenu">
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('**', '**')" title="Gras" aria-label="Gras"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-bold"></use></svg></button>
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('*', '*')" title="Italique" aria-label="Italique"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-italic"></use></svg></button>
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('~~', '~~')" title="Barré" aria-label="Barré"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-strike"></use></svg></button>
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('`', '`')" title="Code" aria-label="Code"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-code"></use></svg></button>
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('### ', '')" title="Titre 3" aria-label="Titre 3"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-h3"></use></svg></button>
+                        <button class="bubble-btn" onmousedown="event.preventDefault(); insererMarkdown('[', '](https://)')" title="Lien" aria-label="Lien"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-link"></use></svg></button>
+                    </div>
+                    <textarea id="noteContentTextarea" class="flex-1 h-full resize-none p-6 bg-transparent text-app-text text-base leading-relaxed outline-none border-none font-mono" placeholder="Écrivez votre note ici (Support Markdown)..." oninput="onNoteContentChange()"></textarea>
+                    <div id="markdownPreview" class="markdown-preview flex-1 h-full p-6 text-app-text leading-relaxed"></div>
+                </div>
+
+                <!-- Footer Stats -->
+                <div class="p-2 border-t border-app-border bg-app-sidebar shrink-0 flex items-center justify-between text-xs text-app-muted">
+                    <span id="editorWordCount">0 mots • 0 caractères</span>
+                    <span class="hidden md:inline">Auto-save ON</span>
+                </div>
+            </aside>
+        </div>
+
+        <!-- FAB Mobile -->
+        <button class="lg:hidden fixed bottom-20 right-4 w-14 h-14 bg-app-primary text-white rounded-full flex items-center justify-center shadow-lg hover:-translate-y-1 transition-transform z-40" id="fabAdd" onclick="onFabClick()"><svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full h-[60px] bg-app-card border-t border-app-border flex items-center justify-around z-50">
+        <button class="flex flex-col items-center gap-1 text-app-primary" id="bnavNotes" onclick="switchMainTab('notes')"><svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span class="text-[10px] font-bold">Notes</span></button>
+        <button class="flex flex-col items-center gap-1 text-app-muted hover:text-app-text" id="bnavFiles" onclick="switchMainTab('files')"><svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="text-[10px] font-semibold">Fichiers</span></button>
+        <button class="flex flex-col items-center gap-1 text-app-muted hover:text-app-text" id="bnavDashboard" onclick="switchMainTab('dashboard')"><svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span class="text-[10px] font-semibold">Dashboard</span></button>
+        <button class="flex flex-col items-center gap-1 text-app-muted hover:text-app-text" onclick="ouvrirCommandPalette()"><svg class="w-5 h-5 stroke-current" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><span class="text-[10px] font-semibold">Chercher</span></button>
+    </nav>
+
+    <!-- Modal Fichier (Viewer) -->
+    <div class="modal-overlay fixed inset-0 z-[2000] hidden items-center justify-center p-4" id="fileViewerModal" onclick="fermerVisualiseur()">
+        <div class="w-full max-w-4xl bg-app-card border border-app-border rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-app-border bg-app-sidebar flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-app-text truncate max-w-sm" id="viewerFileName">Aperçu</h3>
+                    <p class="text-xs text-app-muted" id="viewerFileMeta">Taille</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="px-3 py-1.5 bg-app-bg border border-app-border rounded-lg text-sm hover:border-app-primary text-app-text flex items-center gap-2" id="viewerBtnDownload"><svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg> <span class="hidden sm:inline">Télécharger</span></button>
+                    <button id="viewerBtnCopyLink" class="px-3 py-1.5 bg-app-bg border border-app-border rounded-lg text-sm text-app-text" title="Copier le lien">Copier le lien</button>
+                    <button class="p-1.5 text-app-muted hover:text-app-text hover:bg-app-hover rounded-lg" onclick="fermerVisualiseur()"><svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                </div>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 bg-app-bg" id="viewerContent"></div>
+        </div>
+    </div>
+
+    <!-- LOGIQUE APPLICATIVE COMPLETE -->
+    <script>
+    /* =========================================================================
+       CONFIGURATION & ETAT DE L'APPLICATION (SAAS PRO)
+       ========================================================================= */
+    const SUPABASE_URL = 'https://hxyamzngoknamivstuxb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4eWFtem5nb2tuYW1pdnN0dXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NDM1NDIsImV4cCI6MjEwODMxOTU0Mn0._qR8vW8bYWj-JF6HMkkRAA0R7nQ7i2gpCYIGylFjxDA';
+
+    let supabaseClient = null;
+    try {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } catch (e) {
+      console.error('Erreur Supabase client:', e);
+    }
+
+    if (typeof marked !== 'undefined') {
+      const renderer = new marked.Renderer();
+
+      // Surcharge du rendu des liens Markdown
+      renderer.link = ({ href, title, text }) => {
+        const titleAttr = title ? `title="${title}"` : '';
+        return `<a href="${href}" ${titleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`;
+      };
+
+      marked.use({ breaks: true, gfm: true, renderer });
+    }
+
+    let notes = [];
+    let allNotes = [];
+    let isLoadingNotes = false;
+    let notesLoadError = false;
+    let activeNote = null;
+    let autoSaveTimer = null;
+    let currentViewMode = 'edit';
+    let storedFiles = [];
+    let allStoredFiles = [];
+    let currentViewerFileIdx = null;
+    let selectedFileIdx = null;
+    let activeMainTab = 'notes';
+    let filesViewMode = localStorage.getItem('app-files-view') || 'grid';
+    let pinnedNoteIds = new Set(JSON.parse(localStorage.getItem('app-pinned-notes') || '[]'));
+    let commandPaletteItems = [];
+    let commandPaletteSelectedIndex = 0;
+    const pendingDeletions = new Map();
+    let trashItems = [];
+    let trashLoaded = false;
+    let trashLoadAttempted = false;
+    let trashLoadPromise = null;
+
+    function itemEstDansCorbeille(type, key) {
+      return trashItems.some(item => item.item_type === type && item.item_key === String(key));
+    }
+
+    function suppressionEnCours(type, key) {
+      return pendingDeletions.has(`${type}:${key}`);
+    }
+
+    function synchroniserVuesAvecCorbeille() {
+      notes = allNotes.filter(note => !itemEstDansCorbeille('note', note.id) && !suppressionEnCours('note', note.id));
+      storedFiles = allStoredFiles.filter(file => !itemEstDansCorbeille('file', file.name) && !suppressionEnCours('file', file.name));
+      if (activeNote && !notes.some(note => note.id === activeNote.id)) {
+        activeNote = notes[0] || null;
+        afficherNoteActive();
+      }
+      const notesCount = document.getElementById('sidebarNotesCount');
+      const notesBadge = document.getElementById('notesListTitleBadge');
+      const filesCount = document.getElementById('sidebarFilesCount');
+      const filesBadge = document.getElementById('filesCountBadge');
+      if (notesCount) notesCount.textContent = notes.length;
+      if (notesBadge) notesBadge.textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+      if (filesCount) filesCount.textContent = storedFiles.length;
+      if (filesBadge) filesBadge.textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+      if (document.getElementById('notesListContainer')) afficherListeNotes(document.getElementById('noteSearchInput').value);
+      if (document.getElementById('filesListContainer')) {
+        mettreAJourFavorisFichiersSidebar();
+        afficherFichiers();
+      }
+      if (document.getElementById('sidebarFavoritesList')) mettreAJourFavorisSidebar();
+      afficherTableauDeBord();
+    }
+
+    async function chargerCorbeille(force = false) {
+      if (!supabaseClient) return false;
+      if (trashLoaded && !force) return true;
+      if (trashLoadAttempted && !force && !trashLoaded) return false;
+      if (trashLoadPromise) return trashLoadPromise;
+
+      trashLoadAttempted = true;
+      trashLoadPromise = (async () => {
+        try {
+          const { data, error } = await supabaseClient
+            .from('trash_items')
+            .select('id,item_type,item_key,deleted_at')
+            .order('deleted_at', { ascending: false });
+          if (error) throw error;
+          trashItems = data || [];
+          trashLoaded = true;
+          document.getElementById('sidebarTrashCount').textContent = trashItems.length;
+          synchroniserVuesAvecCorbeille();
+          afficherCorbeille();
+          return true;
+        } catch (err) {
+          trashLoaded = false;
+          console.error('Erreur chargement corbeille:', err);
+          showToast('Corbeille indisponible. Vérifiez le script SQL Supabase.', 'error');
+          return false;
+        } finally {
+          trashLoadPromise = null;
+        }
+      })();
+      return trashLoadPromise;
+    }
+
+    async function enregistrerElementCorbeille(type, key) {
+      if (!trashLoaded) throw new Error('La corbeille n’est pas disponible.');
+      const { data, error } = await supabaseClient
+        .from('trash_items')
+        .upsert({ item_type: type, item_key: String(key) }, { onConflict: 'item_type,item_key' })
+        .select('id,item_type,item_key,deleted_at')
+        .single();
+      if (error) throw error;
+      const existingIndex = trashItems.findIndex(item => item.item_type === type && item.item_key === String(key));
+      if (existingIndex < 0) trashItems.unshift(data);
+      else trashItems[existingIndex] = data;
+      document.getElementById('sidebarTrashCount').textContent = trashItems.length;
+      afficherCorbeille();
+    }
+
+    async function retirerElementCorbeille(type, key) {
+      const { error } = await supabaseClient
+        .from('trash_items')
+        .delete()
+        .eq('item_type', type)
+        .eq('item_key', String(key));
+      if (error) throw error;
+      trashItems = trashItems.filter(item => !(item.item_type === type && item.item_key === String(key)));
+      document.getElementById('sidebarTrashCount').textContent = trashItems.length;
+      afficherCorbeille();
+    }
+
+    function afficherCorbeille() {
+      const container = document.getElementById('trashListContainer');
+      if (!container) return;
+      const count = document.getElementById('trashCount');
+      if (count) count.textContent = `${trashItems.length} élément${trashItems.length === 1 ? '' : 's'}`;
+      if (!trashLoaded) {
+        container.innerHTML = '<div class="empty-state">La corbeille Supabase est indisponible.</div>';
+        return;
+      }
+      if (trashItems.length === 0) {
+        container.innerHTML = '<div class="empty-state">La corbeille est vide.</div>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      trashItems.forEach(item => {
+        const isNote = item.item_type === 'note';
+        const savedItem = isNote
+          ? allNotes.find(note => String(note.id) === item.item_key)
+          : allStoredFiles.find(file => file.name === item.item_key);
+        const title = savedItem
+          ? (isNote ? (savedItem.titre || 'Sans titre') : decodeStorageKey(savedItem.name))
+          : 'Élément introuvable';
+        const card = document.createElement('article');
+        card.className = 'trash-item-card';
+
+        const details = document.createElement('div');
+        details.className = 'trash-item-details';
+        const heading = document.createElement('div');
+        heading.className = 'trash-item-title';
+        heading.textContent = title;
+        const meta = document.createElement('div');
+        meta.className = 'trash-item-meta';
+        meta.textContent = `${isNote ? 'Note' : 'Fichier'} · Mis à la corbeille ${formaterDateRelative(item.deleted_at)}`;
+        details.append(heading, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'trash-item-actions';
+        const restoreButton = document.createElement('button');
+        restoreButton.type = 'button';
+        restoreButton.disabled = !savedItem;
+        restoreButton.appendChild(document.createElement('span'));
+        restoreButton.firstElementChild.innerHTML = renderUiIcon('refresh');
+        restoreButton.appendChild(document.createTextNode('Restaurer'));
+        restoreButton.addEventListener('click', () => restaurerElementCorbeille(item));
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'trash-delete-button';
+        deleteButton.innerHTML = `${renderUiIcon('trash')}<span>Supprimer définitivement</span>`;
+        deleteButton.addEventListener('click', () => supprimerDefinitivementCorbeille(item, deleteButton));
+        actions.append(restoreButton, deleteButton);
+        card.append(details, actions);
+        fragment.appendChild(card);
+      });
+      container.replaceChildren(fragment);
+    }
+
+    async function restaurerElementCorbeille(item) {
+      const isNote = item.item_type === 'note';
+      const savedItem = isNote
+        ? allNotes.find(note => String(note.id) === item.item_key)
+        : allStoredFiles.find(file => file.name === item.item_key);
+      if (!savedItem) {
+        showToast('Cet élément est introuvable et ne peut pas être restauré.', 'error');
+        return;
+      }
+
+      try {
+        await retirerElementCorbeille(item.item_type, item.item_key);
+        if (isNote) {
+          if (!notes.some(note => note.id === savedItem.id)) notes.push(savedItem);
+          document.getElementById('sidebarNotesCount').textContent = notes.length;
+          document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+          afficherListeNotes(document.getElementById('noteSearchInput').value);
+          mettreAJourFavorisSidebar();
+          switchMainTab('notes');
+          selectionnerNote(savedItem.id);
+        } else {
+          if (!storedFiles.some(file => file.name === savedItem.name)) storedFiles.push(savedItem);
+          document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+          document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+          mettreAJourFavorisFichiersSidebar();
+          afficherFichiers();
+          switchMainTab('files');
+        }
+        afficherTableauDeBord();
+      } catch (err) {
+        console.error('Erreur restauration corbeille:', err);
+        showToast('Impossible de restaurer cet élément.', 'error');
+      }
+    }
+
+    async function supprimerDefinitivementCorbeille(item, button) {
+      button.disabled = true;
+      try {
+        if (item.item_type === 'note') {
+          const { error } = await supabaseClient.from('ma_table_mobile').delete().eq('id', item.item_key);
+          if (error) throw error;
+          allNotes = allNotes.filter(note => String(note.id) !== item.item_key);
+          notes = notes.filter(note => String(note.id) !== item.item_key);
+          pinnedNoteIds.delete(item.item_key);
+          localStorage.setItem('app-pinned-notes', JSON.stringify([...pinnedNoteIds]));
+          document.getElementById('sidebarNotesCount').textContent = notes.length;
+          document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+          if (activeNote && String(activeNote.id) === item.item_key) {
+            activeNote = notes[0] || null;
+            afficherNoteActive();
+          }
+          afficherListeNotes(document.getElementById('noteSearchInput').value);
+          mettreAJourFavorisSidebar();
+        } else {
+          const { error } = await supabaseClient.storage.from('fichiers').remove([item.item_key]);
+          if (error) throw error;
+          allStoredFiles = allStoredFiles.filter(file => file.name !== item.item_key);
+          storedFiles = storedFiles.filter(file => file.name !== item.item_key);
+          sharedFavoriteFileKeys.delete(item.item_key);
+          if (sharedFavoritesLoaded) {
+            const favoriteResult = await supabaseClient.from('shared_file_favorites').delete().eq('file_key', item.item_key);
+            if (favoriteResult.error) console.error('Erreur suppression du favori du fichier:', favoriteResult.error);
+          }
+          document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+          document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+          mettreAJourFavorisFichiersSidebar();
+          afficherFichiers();
+        }
+        await retirerElementCorbeille(item.item_type, item.item_key);
+        afficherTableauDeBord();
+      } catch (err) {
+        console.error('Erreur suppression définitive:', err);
+        showToast('Impossible de supprimer définitivement cet élément.', 'error');
+        button.disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       GESTION DES THEMES DYNAMIQUES
+       ========================================================================= */
+    function setTheme(themeName) {
+      const theme = themeName === 'light' || themeName === 'mono' ? 'light' : 'dark';
+      const root = document.documentElement;
+      root.className = ''; root.classList.add(`theme-${theme}`);
+      if (theme === 'light') root.setAttribute('data-theme','notion'); else root.removeAttribute('data-theme');
+      const label = document.getElementById('themeText');
+      if (label) label.textContent = theme === 'light' ? 'Th\u00e8me: Notion (Clair)' : 'Th\u00e8me: Midnight (Sombre)';
+      localStorage.setItem('app-theme', theme);
+    }
+    function cycleThemeMobile() {
+      const themes = ['dark', 'light'];
+      const current = localStorage.getItem('app-theme') || 'dark';
+      const nextIdx = (themes.indexOf(current) + 1) % themes.length;
+      setTheme(themes[nextIdx]);
+    }
+
+    const savedTheme = localStorage.getItem('app-theme') || 'dark';
+    setTheme(savedTheme);
+
+    /* =========================================================================
+       NAVIGATION & TIROIR MOBILE
+       ========================================================================= */
+    function switchMainTab(tabName) {
+      if (tabName !== 'notes') quitterPleinEcranNote();
+      activeMainTab=tabName;
+      ['notes','files','dashboard','trash'].forEach(tab=>{
+        const name=tab[0].toUpperCase()+tab.slice(1), nav=document.getElementById('navItem'+name), bottom=document.getElementById('bnav'+name), content=document.getElementById('tabContent'+name);
+        if(nav){const selected=tab===tabName; nav.classList.toggle('text-app-text',selected); nav.classList.toggle('bg-app-hover',selected); nav.classList.toggle('text-app-muted',!selected); nav.classList.toggle('active',selected); const icon=nav.querySelector('svg'); if(icon) icon.classList.toggle('text-app-primary',selected);}
+        if(bottom){bottom.classList.toggle('text-app-primary',tab===tabName); bottom.classList.toggle('active',tab===tabName);}
+        if(content){content.classList.toggle('active',tab===tabName&&tab!=='dashboard');content.classList.toggle('dash-active',tab===tabName&&tab==='dashboard');}
+      });
+      const fab=document.getElementById('fabAdd'); if(fab) fab.style.display=tabName==='notes'||tabName==='files'?'':'none';
+      const stats=document.getElementById('dashStats'); if(stats) stats.classList.toggle('hidden',tabName!=='dashboard');
+      if(tabName==='dashboard') afficherTableauDeBord();
+      if(tabName==='trash') chargerCorbeille(true).then(afficherCorbeille);
+      const titles={notes:'Mes Notes',files:'Fichiers',dashboard:'Tableau de bord',trash:'Corbeille'}, icons={notes:'notes',files:'folder',dashboard:'grid',trash:'trash'};
+      document.getElementById('breadcrumbTitle').innerHTML=`<svg class="w-6 h-6 stroke-current text-app-primary" viewBox="0 0 24 24"><use href="#ui-icon-${icons[tabName]}"></use></svg><span>${titles[tabName]}</span>`;
+      toggleMobileSidebar(false); fermerEditeurMobile();
+    }
+    const dashboardRelativeTime = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+
+    function obtenirDateModification(item) {
+      return item.updated_at || item.modified_at || item.lastModified || item.created_at || null;
+    }
+
+    function obtenirHorodatageModification(item) {
+      const timestamp = new Date(obtenirDateModification(item) || 0).getTime();
+      return Number.isFinite(timestamp) ? timestamp : 0;
+    }
+
+    function formaterDateRelative(dateValue) {
+      if (!dateValue) return 'Date inconnue';
+      const timestamp = new Date(dateValue).getTime();
+      if (!Number.isFinite(timestamp)) return 'Date inconnue';
+      const seconds = Math.round((timestamp - Date.now()) / 1000);
+      const intervals = [
+        ['second', 60],
+        ['minute', 60],
+        ['hour', 24],
+        ['day', 30],
+        ['month', 12],
+        ['year', Infinity]
+      ];
+      let value = seconds;
+      for (const [unit, limit] of intervals) {
+        if (Math.abs(value) < limit) return dashboardRelativeTime.format(value, unit);
+        value = Math.round(value / limit);
+      }
+      return dashboardRelativeTime.format(value, 'year');
+    }
+
+    function ajouterSkeletonDashboard(container, count) {
+      const template = document.getElementById('dashSkeletonTemplate');
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        fragment.appendChild(template.content.cloneNode(true));
+      }
+      container.replaceChildren(fragment);
+    }
+
+    function afficherEtatVideDashboard(container, message) {
+      const fragment = document.getElementById('dashEmptyStateTemplate').content.cloneNode(true);
+      fragment.querySelector('.dash-empty-state').textContent = message;
+      container.replaceChildren(fragment);
+    }
+
+    function afficherTableauDeBord() {
+      const notesContainer = document.getElementById('dashNotesList');
+      const filesContainer = document.getElementById('dashFilesList');
+      if (!notesContainer || !filesContainer) return;
+
+      const totalStorageBytes = storedFiles.reduce((total, file) => {
+        const size = Number(file.metadata && file.metadata.size);
+        return total + (Number.isFinite(size) && size > 0 ? size : 0);
+      }, 0);
+      const formattedStorage = formatBytes(totalStorageBytes);
+      document.getElementById('dashStats').textContent =
+        `${notes.length} note${notes.length > 1 ? 's' : ''} • ${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''} • ${formattedStorage} utilisés`;
+
+      const pinnedNotesCount = notes.filter(n => pinnedNoteIds.has(n.id)).length;
+      const favFilesCount = storedFiles.filter(f => sharedFavoriteFileKeys.has(f.name)).length;
+      const statNotesEl = document.getElementById('dashStatNotesCount');
+      const statNotesPinnedEl = document.getElementById('dashStatNotesPinned');
+      const statFilesEl = document.getElementById('dashStatFilesCount');
+      const statFilesFavEl = document.getElementById('dashStatFilesFav');
+      const statStorageEl = document.getElementById('dashStatStorageSize');
+      const statTrashEl = document.getElementById('dashStatTrashCount');
+
+      if (statNotesEl) statNotesEl.textContent = notes.length;
+      if (statNotesPinnedEl) statNotesPinnedEl.textContent = `${pinnedNotesCount} en favoris`;
+      if (statFilesEl) statFilesEl.textContent = storedFiles.length;
+      if (statFilesFavEl) statFilesFavEl.textContent = `${favFilesCount} en favoris`;
+      if (statStorageEl) statStorageEl.textContent = formattedStorage;
+      if (statTrashEl) statTrashEl.textContent = trashItems.length;
+
+      if (isLoadingNotes && notes.length === 0) {
+        ajouterSkeletonDashboard(notesContainer, 3);
+      } else if (notesLoadError && notes.length === 0) {
+        afficherEtatVideDashboard(notesContainer, 'Impossible de charger les notes.');
+      } else {
+        const recentNotes = [...notes]
+          .sort((a, b) => obtenirHorodatageModification(b) - obtenirHorodatageModification(a))
+          .slice(0, 5);
+        if (recentNotes.length === 0) {
+          afficherEtatVideDashboard(notesContainer, 'Aucune note');
+        } else {
+          const template = document.getElementById('dashNoteCardTemplate');
+          const fragment = document.createDocumentFragment();
+          recentNotes.forEach(note => {
+            const card = template.content.firstElementChild.cloneNode(true);
+            const title = (note.titre || '').trim() || 'Sans titre';
+            const preview = (note.contenu || '').replace(/[#*`_~>\[\]]/g, '').trim() || 'Aucun contenu...';
+            const isPinned = pinnedNoteIds.has(note.id);
+            card.querySelector('[data-dash-slot="title"]').textContent = title;
+            card.querySelector('[data-dash-slot="preview"]').textContent = preview;
+            card.querySelector('[data-dash-slot="date"]').textContent = `Modifié ${formaterDateRelative(obtenirDateModification(note))}`;
+            const favoriteButton = card.querySelector('[data-dash-slot="favorite"]');
+            favoriteButton.classList.toggle('is-favorite', isPinned);
+            favoriteButton.setAttribute('aria-pressed', String(isPinned));
+            favoriteButton.setAttribute('aria-label', isPinned ? 'Retirer des favoris' : 'Ajouter aux favoris');
+            favoriteButton.title = isPinned ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            favoriteButton.addEventListener('click', event => togglePinNote(note.id, event));
+            const openNote = () => {
+              switchMainTab('notes');
+              selectionnerNote(note.id);
+            };
+            card.addEventListener('click', openNote);
+            card.addEventListener('keydown', event => {
+              if (event.target.closest('button')) return;
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openNote();
+              }
+            });
+            fragment.appendChild(card);
+          });
+          notesContainer.replaceChildren(fragment);
+        }
+      }
+
+      if (isLoadingFiles && storedFiles.length === 0) {
+        ajouterSkeletonDashboard(filesContainer, 3);
+      } else if (filesLoadError && storedFiles.length === 0) {
+        afficherEtatVideDashboard(filesContainer, 'Impossible de charger les fichiers.');
+      } else {
+        const recentFiles = [...storedFiles]
+          .sort((a, b) => obtenirHorodatageModification(b) - obtenirHorodatageModification(a))
+          .slice(0, 5);
+        if (recentFiles.length === 0) {
+          afficherEtatVideDashboard(filesContainer, 'Aucun fichier');
+        } else {
+          const template = document.getElementById('dashFileCardTemplate');
+          const fragment = document.createDocumentFragment();
+          recentFiles.forEach(file => {
+            const card = template.content.firstElementChild.cloneNode(true);
+            const fileName = decodeStorageKey(file.name);
+            const extension = fileName.includes('.') ? fileName.split('.').pop().toUpperCase().slice(0, 5) : 'FILE';
+            const fileIndex = storedFiles.indexOf(file);
+            const fileSize = Number(file.metadata && file.metadata.size);
+            const isFavorite = sharedFavoriteFileKeys.has(file.name);
+            card.querySelector('[data-dash-slot="extension"]').textContent = extension;
+            card.querySelector('[data-dash-slot="name"]').textContent = fileName;
+            card.querySelector('[data-dash-slot="size"]').textContent =
+              Number.isFinite(fileSize) && fileSize >= 0 ? formatBytes(fileSize) : 'Taille inconnue';
+            card.querySelector('[data-dash-slot="date"]').textContent =
+              `Modifié ${formaterDateRelative(obtenirDateModification(file))}`;
+            const favoriteButton = card.querySelector('[data-dash-slot="favorite"]');
+            favoriteButton.classList.toggle('is-favorite', isFavorite);
+            favoriteButton.setAttribute('aria-pressed', String(isFavorite));
+            favoriteButton.setAttribute('aria-label', isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
+            favoriteButton.title = isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            favoriteButton.addEventListener('click', event => {
+              event.stopPropagation();
+              toggleSharedFileFavorite(fileIndex, favoriteButton);
+            });
+            if (/\.(?:gif|jpe?g|png|webp|svg)$/i.test(fileName)) {
+              const preview = card.querySelector('[data-dash-slot="image-preview"]');
+              preview.hidden = false;
+              preview.querySelector('img').src = supabaseClient.storage.from('fichiers').getPublicUrl(file.name).data.publicUrl;
+              card.querySelector('[data-dash-slot="file-type"]').hidden = true;
+            }
+            const openFile = () => {
+              switchMainTab('files');
+              ouvrirFichierParIndex(fileIndex);
+            };
+            card.addEventListener('click', openFile);
+            card.addEventListener('keydown', event => {
+              if (event.target.closest('button')) return;
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openFile();
+              }
+            });
+            fragment.appendChild(card);
+          });
+          filesContainer.replaceChildren(fragment);
+        }
+      }
+    }
+
+    function toggleMobileSidebar(force) {
+      const sidebar=document.getElementById('appSidebar'), backdrop=document.getElementById('sidebarBackdrop');
+      const open=force!==undefined?force:sidebar.classList.contains('-translate-x-full');
+      sidebar.classList.toggle('-translate-x-full',!open); if(backdrop) backdrop.classList.toggle('hidden',!open);
+    }
+
+    /* =========================================================================
+       COMMAND PALETTE (CTRL+K / CMD+K)
+       ========================================================================= */
+    function ouvrirCommandPalette() {
+      const overlay = document.getElementById('commandPaletteOverlay');
+      const input = document.getElementById('commandSearchInput');
+      overlay.classList.remove('hidden'); overlay.classList.add('flex');
+      input.value = '';
+      onCommandSearch('');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function fermerCommandPalette() {
+      const overlay=document.getElementById('commandPaletteOverlay'); overlay.classList.add('hidden'); overlay.classList.remove('flex');
+    }
+
+    function handlePaletteBackdropClick(e) {
+      if (e.target.id === 'commandPaletteOverlay') fermerCommandPalette();
+    }
+
+    function onCommandSearch(query) {
+      const q = query.trim().toLowerCase();
+      commandPaletteItems = [];
+
+      const quickActions = [
+        {
+          title: 'Créer une nouvelle note',
+          keywords: 'nouvelle note creer ajouter ecrire',
+          icon: renderUiIcon('add'),
+          badge: 'Action',
+          run: () => { switchMainTab('notes'); creerNouvelleNote(); }
+        },
+        {
+          title: 'Aller au Tableau de bord',
+          keywords: 'dashboard accueil statistiques tableau de bord',
+          icon: renderUiIcon('grid'),
+          badge: 'Navigation',
+          run: () => switchMainTab('dashboard')
+        },
+        {
+          title: 'Aller aux Fichiers',
+          keywords: 'fichiers bibliotheque documents images upload',
+          icon: renderUiIcon('folder'),
+          badge: 'Navigation',
+          run: () => switchMainTab('files')
+        },
+        {
+          title: 'Ouvrir la Corbeille',
+          keywords: 'corbeille supprimer restaurer trash',
+          icon: renderUiIcon('trash'),
+          badge: 'Navigation',
+          run: () => switchMainTab('trash')
+        },
+        {
+          title: 'Changer de thème (Midnight / Notion)',
+          keywords: 'theme sombre clair dark light midnight notion couleur',
+          icon: renderUiIcon('theme'),
+          badge: 'Apparence',
+          run: () => cycleThemeMobile()
+        }
+      ];
+
+      quickActions.forEach(action => {
+        if (!q || action.title.toLowerCase().includes(q) || action.keywords.includes(q)) {
+          commandPaletteItems.push({
+            type: 'action',
+            title: action.title,
+            icon: action.icon,
+            badge: action.badge,
+            run: action.run
+          });
+        }
+      });
+
+      notes.forEach(n => {
+        const title = (n.titre || 'Sans titre').trim();
+        const content = (n.contenu || '').trim();
+        if (!q || title.toLowerCase().includes(q) || content.toLowerCase().includes(q)) {
+          commandPaletteItems.push({
+            type: 'note',
+            id: n.id,
+            title: title,
+            icon: renderUiIcon('notes'),
+            badge: 'Note',
+            run: () => { switchMainTab('notes'); selectionnerNote(n.id); }
+          });
+        }
+      });
+
+      storedFiles.forEach((f, idx) => {
+        const decoded = decodeStorageKey(f.name);
+        if (!q || decoded.toLowerCase().includes(q)) {
+          commandPaletteItems.push({
+            type: 'file',
+            fileIdx: idx,
+            title: decoded,
+            icon: getFileIcon(decoded),
+            badge: 'Fichier',
+            run: () => { switchMainTab('files'); ouvrirFichierParIndex(idx); }
+          });
+        }
+      });
+
+      commandPaletteSelectedIndex = 0;
+      renderCommandResults();
+    }
+
+    function updateCommandSelectionUI(shouldScroll = false) {
+      const listEl = document.getElementById('commandResultsList');
+      if (!listEl) return;
+      const items = listEl.querySelectorAll('.command-item');
+      items.forEach((el, idx) => {
+        const isSelected = idx === commandPaletteSelectedIndex;
+        el.classList.toggle('selected', isSelected);
+        if (isSelected && shouldScroll) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderCommandResults() {
+      const listEl = document.getElementById('commandResultsList');
+      if (commandPaletteItems.length === 0) {
+        listEl.innerHTML = '<div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">Aucun résultat trouvé</div>';
+        return;
+      }
+
+      let html = '';
+      commandPaletteItems.slice(0, 30).forEach((item, idx) => {
+        const isSelected = idx === commandPaletteSelectedIndex;
+        html += `
+          <div class="command-item ${isSelected ? 'selected' : ''}"
+               onmouseenter="commandPaletteSelectedIndex=${idx}; updateCommandSelectionUI(false);"
+               onclick="executeCommandItem(${idx})">
+            <div class="command-item-left">
+              <span class="command-item-icon">${item.icon}</span>
+              <span class="command-item-text">${escapeHtml(item.title)}</span>
+            </div>
+            <span class="command-item-badge">${item.badge}</span>
+          </div>
+        `;
+      });
+      listEl.innerHTML = html;
+    }
+
+    function executeCommandItem(idx) {
+      const item = commandPaletteItems[idx];
+      if (item && item.run) {
+        fermerCommandPalette();
+        item.run();
+      }
+    }
+
+    /* =========================================
+       TOASTS AVEC BOUTON "ANNULER" (SAAS PRO)
+       ========================================= */
+    function showToast(message, type = 'info', action = null) {
+      if (type !== 'error' && !action) return;
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = message;
+      toast.appendChild(textSpan);
+
+      let timeoutId = null;
+      let countdownInterval = null;
+      if (action && action.text && action.onClick) {
+        const btn = document.createElement('button');
+        btn.className = `toast-action-btn${action.danger ? ' toast-action-danger' : ''}`;
+        btn.textContent = action.text;
+        btn.onclick = () => {
+          clearTimeout(timeoutId);
+          clearInterval(countdownInterval);
+          action.onClick();
+          toast.remove();
+        };
+        toast.appendChild(btn);
+        if (action.countdown) {
+          const deadline = Date.now() + action.countdown;
+          const updateCountdown = () => {
+            const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            btn.textContent = `${action.text} (${remaining}s)`;
+          };
+          updateCountdown();
+          countdownInterval = setInterval(updateCountdown, 200);
+        }
+      }
+
+      container.appendChild(toast);
+      const duration = action ? (action.duration || 5000) : 3200;
+
+      timeoutId = setTimeout(() => {
+        clearInterval(countdownInterval);
+        toast.style.animation = 'fadeOut 0.25s ease forwards';
+        setTimeout(() => toast.remove(), 250);
+      }, duration);
+
+      return {
+        dismiss: () => {
+          clearTimeout(timeoutId);
+          clearInterval(countdownInterval);
+          toast.remove();
+        }
+      };
+    }
+
+    /* =========================================================================
+       GESTION DES NOTES (BLOC-NOTES & SUPABASE)
+       ========================================================================= */
+    function afficherSkeletonNotes() {
+      const container = document.getElementById('notesListContainer');
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        html += `
+          <div class="skeleton-card">
+            <div class="skeleton-line title"></div>
+            <div class="skeleton-line subtitle"></div>
+            <div class="skeleton-line date"></div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    async function chargerNotes() {
+      if (!supabaseClient) return;
+      await chargerCorbeille();
+      isLoadingNotes = true;
+      notesLoadError = false;
+      afficherTableauDeBord();
+      afficherSkeletonNotes();
+      try {
+        const { data, error } = await supabaseClient
+          .from('ma_table_mobile')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        allNotes = data || [];
+        notes = allNotes.filter(note => !itemEstDansCorbeille('note', note.id));
+        document.getElementById('sidebarNotesCount').textContent = notes.length;
+        document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+        afficherListeNotes();
+        mettreAJourFavorisSidebar();
+        afficherCorbeille();
+
+        const savedNoteId = localStorage.getItem('active_note_id');
+        if (savedNoteId && notes.some(n => n.id === savedNoteId)) {
+          selectionnerNote(savedNoteId);
+        } else if (notes.length > 0) {
+          selectionnerNote(notes[0].id);
+        } else if (allNotes.length > 0) {
+          activeNote = null;
+          afficherNoteActive();
+        } else {
+          creerNouvelleNote('Bienvenue dans votre Espace Pro', '# Bienvenue\n\nCeci est votre nouveau bloc-notes Pro.\n\n- Ouvrez la palette globale avec **Ctrl+K**.\n- Glissez des images ou fichiers directement ici.\n- Vos modifications sont sauvegardées en temps réel sur Supabase.');
+        }
+      } catch (err) {
+        notesLoadError = true;
+        console.error('Erreur chargement notes:', err);
+        showToast('Erreur chargement des notes', 'error');
+      } finally {
+        isLoadingNotes = false;
+        afficherTableauDeBord();
+      }
+    }
+
+    function afficherListeNotes(filtreTexte = '') {
+      const container = document.getElementById('notesListContainer');
+      const query = (filtreTexte || '').trim().toLowerCase();
+
+      const notesTriees = [...notes].sort((a, b) => {
+        const aPinned = pinnedNoteIds.has(a.id) ? 1 : 0;
+        const bPinned = pinnedNoteIds.has(b.id) ? 1 : 0;
+        if (aPinned !== bPinned) return bPinned - aPinned;
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
+
+      const notesFiltrees = notesTriees.filter(n => {
+        const t = (n.titre || '').toLowerCase();
+        const c = (n.contenu || '').toLowerCase();
+        return t.includes(query) || c.includes(query);
+      });
+
+      if (notesFiltrees.length === 0) {
+        container.innerHTML = `<div class="empty-state">${query ? 'Aucune note trouvée' : 'Aucune note'}</div>`;
+        return;
+      }
+
+      container.innerHTML = notesFiltrees.map(n => {
+        const isActive = activeNote && activeNote.id === n.id;
+        const isPinned = pinnedNoteIds.has(n.id);
+        const titre = n.titre && n.titre.trim() ? n.titre : 'Sans titre';
+        const apercu = (n.contenu || '').replace(/[#*`_~>\[\]]/g, '').slice(0, 80) || 'Aucun contenu...';
+        const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+
+        return `
+          <div class="note-card-wrapper" data-note-id="${n.id}">
+            <div class="note-card ${isActive ? 'active' : ''}" onclick="selectionnerNote('${n.id}')">
+              <div class="note-card-header">
+                <div class="note-card-title">${escapeHtml(titre)}</div>
+                <div class="note-card-actions">
+                  <button type="button" class="btn-card-action ${isPinned ? 'pinned' : ''}" title="${isPinned ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-label="${isPinned ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${isPinned}" onclick="togglePinNote('${n.id}', event)">
+                    <svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-pin"></use></svg>
+                  </button>
+                  <button class="btn-card-action danger" title="Supprimer" aria-label="Supprimer" onclick="supprimerNote('${n.id}', event)"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-trash"></use></svg></button>
+                </div>
+              </div>
+              <div class="note-card-preview">${escapeHtml(apercu)}</div>
+              <div class="note-card-date">${dateStr}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      initMobileSwipeActions();
+    }
+
+    function mettreAJourFavorisSidebar() {
+      const container = document.getElementById('sidebarFavoritesList');
+      const pinnedList = notes.filter(n => pinnedNoteIds.has(n.id));
+      if (pinnedList.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:4px 12px;">Aucune note favorite</div>';
+        return;
+      }
+      container.innerHTML = pinnedList.map(n => `
+        <div class="sidebar-sub-item" onclick="switchMainTab('notes'); selectionnerNote('${n.id}')" title="${escapeHtml(n.titre || 'Sans titre')}">
+          <span>${renderUiIcon('pin', 'sub-icon')}${escapeHtml((n.titre || 'Sans titre').slice(0, 20))}</span>
+        </div>
+      `).join('');
+    }
+
+    function togglePinNote(noteId, event) {
+      if (event) event.stopPropagation();
+      if (pinnedNoteIds.has(noteId)) {
+        pinnedNoteIds.delete(noteId);
+        showToast('Note retirée des favoris', 'info');
+      } else {
+        pinnedNoteIds.add(noteId);
+        showToast('Note ajoutée aux favoris', 'success');
+      }
+      localStorage.setItem('app-pinned-notes', JSON.stringify([...pinnedNoteIds]));
+      afficherListeNotes(document.getElementById('noteSearchInput').value);
+      mettreAJourFavorisSidebar();
+      afficherTableauDeBord();
+      if (activeNote && activeNote.id === noteId) {
+        mettreAJourBoutonPinActif();
+      }
+    }
+
+    function togglePinActiveNote() {
+      if (activeNote) togglePinNote(activeNote.id);
+    }
+
+    function mettreAJourBoutonPinActif() {
+      const btn = document.getElementById('pinActiveNoteBtn');
+      if (!btn || !activeNote) return;
+      const isPinned = pinnedNoteIds.has(activeNote.id);
+      btn.classList.toggle('pinned', isPinned);
+      btn.disabled = false;
+      btn.title = isPinned ? 'Retirer des favoris' : 'Ajouter aux favoris';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-pressed', String(isPinned));
+      btn.style.color = isPinned ? '#eab308' : 'var(--text-muted)';
+    }
+
+    function toggleNoteFullscreen() {
+      const editor = document.getElementById('noteEditorWrapper');
+      const isFullscreen = editor.classList.toggle('fullscreen');
+      document.body.classList.toggle('note-fullscreen-active', isFullscreen);
+
+      const button = document.getElementById('noteFullscreenBtn');
+      button.setAttribute('aria-pressed', String(isFullscreen));
+      button.setAttribute('aria-label', isFullscreen ? 'Quitter le plein écran' : 'Passer la note en plein écran');
+      button.title = isFullscreen ? 'Quitter le plein écran' : 'Plein écran';
+      button.innerHTML = renderUiIcon(isFullscreen ? 'minimize' : 'maximize');
+    }
+
+    function quitterPleinEcranNote() {
+      const editor = document.getElementById('noteEditorWrapper');
+      if (!editor.classList.contains('fullscreen')) return;
+      editor.classList.remove('fullscreen');
+      document.body.classList.remove('note-fullscreen-active');
+
+      const button = document.getElementById('noteFullscreenBtn');
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', 'Passer la note en plein écran');
+      button.title = 'Plein écran';
+      button.innerHTML = renderUiIcon('maximize');
+    }
+
+    function onNoteSearch(val) {
+      afficherListeNotes(val);
+    }
+
+    function selectionnerNote(noteId) {
+      sauvegarderNoteImmediate();
+      activeNote = notes.find(n => n.id === noteId) || null;
+      if (activeNote) {
+        localStorage.setItem('active_note_id', activeNote.id);
+      }
+      afficherNoteActive();
+      afficherListeNotes(document.getElementById('noteSearchInput').value);
+
+      if (window.innerWidth <= 768) {
+        document.getElementById('noteEditorWrapper').classList.add('mobile-active');
+      }
+    }
+
+    function fermerEditeurMobile() {
+      sauvegarderNoteImmediate();
+      quitterPleinEcranNote();
+      document.getElementById('noteEditorWrapper').classList.remove('mobile-active');
+    }
+
+    function afficherNoteActive() {
+      const titleInput = document.getElementById('noteTitleInput');
+      const textarea = document.getElementById('noteContentTextarea');
+      if (!activeNote) {
+        titleInput.value = '';
+        textarea.value = '';
+        titleInput.disabled = true;
+        textarea.disabled = true;
+        const pinButton = document.getElementById('pinActiveNoteBtn');
+        if (pinButton) {
+          pinButton.disabled = true;
+          pinButton.classList.remove('pinned');
+          pinButton.setAttribute('aria-pressed', 'false');
+          pinButton.title = 'Ajouter aux favoris';
+          pinButton.setAttribute('aria-label', pinButton.title);
+          pinButton.style.color = 'var(--text-muted)';
+        }
+        mettreAJourStatsTexte();
+        return;
+      }
+      titleInput.disabled = false;
+      textarea.disabled = false;
+      titleInput.value = activeNote.titre || '';
+      textarea.value = activeNote.contenu || '';
+      mettreAJourStatsTexte();
+      mettreAJourBoutonPinActif();
+      if (currentViewMode !== 'edit') actualiserApercuMarkdown();
+    }
+
+    async function creerNouvelleNote(titreDefaut = '', contenuDefaut = '') {
+      sauvegarderNoteImmediate();
+      const nouvelle = {
+        titre: titreDefaut || 'Nouvelle note',
+        contenu: contenuDefaut || '',
+        created_at: new Date().toISOString()
+      };
+      try {
+        const { data, error } = await supabaseClient
+          .from('ma_table_mobile')
+          .insert([nouvelle])
+          .select();
+
+        if (error) throw error;
+        if (data && data[0]) {
+          allNotes.unshift(data[0]);
+          notes.unshift(data[0]);
+          afficherTableauDeBord();
+          document.getElementById('sidebarNotesCount').textContent = notes.length;
+          document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+          selectionnerNote(data[0].id);
+          const titleInput = document.getElementById('noteTitleInput');
+          titleInput.focus();
+          titleInput.select();
+          showToast('Nouvelle note créée', 'success');
+        }
+      } catch (err) {
+        console.error('Erreur création note:', err);
+        showToast('Erreur création note: ' + err.message, 'error');
+      }
+    }
+
+    function onNoteTitleChange() {
+      if (!activeNote) return;
+      const titleInput = document.getElementById('noteTitleInput');
+      activeNote.titre = titleInput.value.slice(0, 80);
+      if (titleInput.value !== activeNote.titre) titleInput.value = activeNote.titre;
+      activeNote.updated_at = new Date().toISOString();
+      afficherTableauDeBord();
+      planifierSauvegarde();
+    }
+
+    function onNoteContentChange() {
+      if (!activeNote) return;
+      activeNote.contenu = document.getElementById('noteContentTextarea').value;
+      activeNote.updated_at = new Date().toISOString();
+      mettreAJourStatsTexte();
+      if (currentViewMode !== 'edit') actualiserApercuMarkdown();
+      afficherTableauDeBord();
+      planifierSauvegarde();
+    }
+
+    function planifierSauvegarde() {
+      const statusIcon = document.getElementById('saveStatusIcon');
+      const statusText = document.getElementById('saveStatusText');
+      statusIcon.innerHTML = '<svg class="ui-icon status-spinner" aria-hidden="true"><use href="#ui-icon-refresh"></use></svg>';
+      statusIcon.className = 'save-status-icon saving';
+      statusText.textContent = 'Enregistrement...';
+
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        sauvegarderNoteImmediate();
+      }, 700);
+    }
+
+    async function sauvegarderNoteImmediate() {
+      clearTimeout(autoSaveTimer);
+      if (!activeNote || !supabaseClient) return;
+
+      const noteToSave = { ...activeNote };
+      try {
+        const { error } = await supabaseClient
+          .from('ma_table_mobile')
+          .update({
+            titre: noteToSave.titre,
+            contenu: noteToSave.contenu
+          })
+          .eq('id', noteToSave.id);
+
+        if (error) throw error;
+        const statusIcon = document.getElementById('saveStatusIcon');
+        const statusText = document.getElementById('saveStatusText');
+        statusIcon.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-check"></use></svg>';
+        statusIcon.className = 'save-status-icon pop';
+        statusText.textContent = 'Enregistré';
+        setTimeout(() => statusIcon.classList.remove('pop'), 500);
+
+        afficherListeNotes(document.getElementById('noteSearchInput').value);
+        mettreAJourFavorisSidebar();
+        afficherTableauDeBord();
+      } catch (err) {
+        console.error('Erreur sauvegarde:', err);
+        document.getElementById('saveStatusText').textContent = 'Erreur';
+      }
+    }
+
+    function supprimerNoteActive() {
+      if (activeNote) supprimerNote(activeNote.id);
+    }
+
+    function supprimerNote(noteId, event) {
+      if (event) event.stopPropagation();
+      const foundIdx = notes.findIndex(n => n.id === noteId);
+      if (foundIdx === -1) return;
+      if (!trashLoaded) {
+        showToast('La corbeille n’est pas disponible. La suppression a été annulée.', 'error');
+        return;
+      }
+
+      const noteToDelete = notes[foundIdx];
+      const wasActive = activeNote && activeNote.id === noteId;
+      const pendingKey = `note:${noteId}`;
+      if (pendingDeletions.has(pendingKey)) return;
+      const pendingDeletion = { timer: null };
+      pendingDeletions.set(pendingKey, pendingDeletion);
+      notes.splice(foundIdx, 1);
+      document.getElementById('sidebarNotesCount').textContent = notes.length;
+      document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+
+      if (wasActive) {
+        activeNote = notes.length > 0 ? notes[0] : null;
+        afficherNoteActive();
+      }
+      afficherListeNotes(document.getElementById('noteSearchInput').value);
+      mettreAJourFavorisSidebar();
+      afficherTableauDeBord();
+
+      (async () => {
+        try {
+          await enregistrerElementCorbeille('note', noteId);
+          pendingDeletion.timer = setTimeout(() => pendingDeletions.delete(pendingKey), 5000);
+          showToast(`Note "${(noteToDelete.titre || 'Sans titre').slice(0, 16)}" déplacée dans la corbeille`, 'info', {
+            text: 'Annuler',
+            countdown: 5000,
+            duration: 5000,
+            danger: true,
+            onClick: async () => {
+              clearTimeout(pendingDeletion.timer);
+              try {
+                await retirerElementCorbeille('note', noteId);
+                pendingDeletions.delete(pendingKey);
+                notes.push(noteToDelete);
+                document.getElementById('sidebarNotesCount').textContent = notes.length;
+                document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+                if (wasActive) selectionnerNote(noteToDelete.id);
+                afficherListeNotes(document.getElementById('noteSearchInput').value);
+                mettreAJourFavorisSidebar();
+                afficherTableauDeBord();
+                showToast('Suppression annulée', 'success');
+              } catch (err) {
+                pendingDeletions.delete(pendingKey);
+                console.error('Erreur annulation de mise à la corbeille:', err);
+                showToast('Impossible d’annuler ; la note reste dans la corbeille.', 'error');
+              }
+            }
+          });
+        } catch (err) {
+          pendingDeletions.delete(pendingKey);
+          console.error('Erreur mise à la corbeille de la note:', err);
+          notes.push(noteToDelete);
+          if (wasActive) {
+            activeNote = noteToDelete;
+            afficherNoteActive();
+          }
+          document.getElementById('sidebarNotesCount').textContent = notes.length;
+          document.getElementById('notesListTitleBadge').textContent = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
+          afficherListeNotes(document.getElementById('noteSearchInput').value);
+          mettreAJourFavorisSidebar();
+          afficherTableauDeBord();
+          showToast('Impossible de déplacer la note dans la corbeille.', 'error');
+        }
+      })();
+    }
+
+    /* =========================================================================
+       EDITEUR MARKDOWN, MENU BULLE & DRAG & DROP DANS LA NOTE
+       ========================================================================= */
+    function changerModeVue(mode) {
+      currentViewMode = mode;
+      const bodyContainer = document.getElementById('editorBodyContainer');
+      const btnEdit = document.getElementById('btnModeEdit');
+      const btnSplit = document.getElementById('btnModeSplit');
+      const btnPreview = document.getElementById('btnModePreview');
+
+      [btnEdit, btnSplit, btnPreview].forEach(b => b.classList.remove('active'));
+      bodyContainer.classList.remove('split', 'preview-only');
+
+      if (mode === 'edit') {
+        btnEdit.classList.add('active');
+      } else if (mode === 'split') {
+        btnSplit.classList.add('active');
+        bodyContainer.classList.add('split');
+        actualiserApercuMarkdown();
+      } else if (mode === 'preview') {
+        btnPreview.classList.add('active');
+        bodyContainer.classList.add('preview-only');
+        actualiserApercuMarkdown();
+      }
+    }
+
+    function actualiserApercuMarkdown() {
+      const previewEl = document.getElementById('markdownPreview');
+      const content = (activeNote ? activeNote.contenu : '') || '*Note vide...*';
+      if (typeof marked !== 'undefined') {
+        const rawHtml = marked.parse(content);
+        previewEl.innerHTML = typeof DOMPurify !== 'undefined'
+          ? DOMPurify.sanitize(rawHtml, { ADD_ATTR: ['target', 'rel'] })
+          : rawHtml;
+      } else {
+        previewEl.textContent = content;
+      }
+    }
+
+    function insererMarkdown(avant, apres) {
+      const textarea = document.getElementById('noteContentTextarea');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const texte = textarea.value;
+      const selection = texte.substring(start, end);
+
+      const replacement = avant + (selection || '') + apres;
+      textarea.value = texte.substring(0, start) + replacement + texte.substring(end);
+      textarea.focus();
+      textarea.setSelectionRange(start + avant.length, start + avant.length + selection.length);
+
+      onNoteContentChange();
+    }
+
+    function exporterNote(format) {
+      if (!activeNote) return;
+      const titre = nomFichierNoteSecurise(activeNote.titre);
+      const contenu = activeNote.contenu || '';
+      const mime = format === 'md' ? 'text/markdown' : 'text/plain';
+      const ext = format === 'md' ? '.md' : '.txt';
+
+      const blob = new Blob([contenu], { type: `${mime};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${titre}${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exporté en ${ext}`, 'success');
+    }
+
+    function nomFichierNoteSecurise(title) {
+      const cleaned = (title || 'note')
+        .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
+        .replace(/[. ]+$/g, '')
+        .slice(0, 80);
+      const safeName = cleaned || 'note';
+      return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(safeName) ? `${safeName}_` : safeName;
+    }
+
+    function mettreAJourStatsTexte() {
+      const text = activeNote ? (activeNote.contenu || '') : '';
+      const charCount = text.length;
+      const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('editorWordCount').textContent = `${wordCount} mots • ${charCount} caractères`;
+    }
+
+    /* MENU CONTEXTUEL FLOTTANT (BUBBLE MENU) SUR SELECTION */
+    function initFloatingBubbleMenu() {
+      const textarea = document.getElementById('noteContentTextarea');
+      const menu = document.getElementById('floatingBubbleMenu');
+      const container = document.getElementById('editorBodyContainer');
+
+      function updateBubblePosition() {
+        if (!textarea || !menu || !container) return;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+
+        if (start === end || document.activeElement !== textarea || currentViewMode === 'preview') {
+          menu.classList.remove('active');
+          return;
+        }
+
+        const computed = window.getComputedStyle(textarea);
+        const lineHeight = parseFloat(computed.lineHeight) || 26;
+        const paddingTop = parseFloat(computed.paddingTop) || 24;
+        const textBeforeSelection = textarea.value.substring(0, start);
+        const lineIndex = textBeforeSelection.split('\n').length - 1;
+        const caretTop = paddingTop + lineIndex * lineHeight - textarea.scrollTop;
+
+        menu.classList.add('active');
+        const menuHeight = menu.offsetHeight || 40;
+        const menuWidth = menu.offsetWidth || 230;
+        const containerHeight = container.clientHeight;
+        const textareaWidth = textarea.clientWidth;
+
+        // Placer au-dessus de la ligne sélectionnée, ou juste en dessous si proche du bord haut
+        const preferredTop = caretTop - menuHeight - 8;
+        const finalTop = preferredTop >= 8
+          ? Math.min(preferredTop, Math.max(8, containerHeight - menuHeight - 8))
+          : Math.min(caretTop + lineHeight + 8, Math.max(8, containerHeight - menuHeight - 8));
+
+        const centeredLeft = Math.max(12, Math.min((textareaWidth - menuWidth) / 2, textareaWidth - menuWidth - 12));
+        menu.style.top = `${Math.round(finalTop)}px`;
+        menu.style.left = `${Math.round(centeredLeft)}px`;
+      }
+
+      textarea.addEventListener('mouseup', updateBubblePosition);
+      textarea.addEventListener('touchend', () => setTimeout(updateBubblePosition, 30));
+      textarea.addEventListener('select', updateBubblePosition);
+      textarea.addEventListener('keyup', (e) => {
+        if (e.shiftKey || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+          updateBubblePosition();
+        }
+      });
+      textarea.addEventListener('scroll', () => {
+        if (menu.classList.contains('active')) updateBubblePosition();
+      });
+
+      document.addEventListener('mousedown', (e) => {
+        if (!menu.contains(e.target) && e.target !== textarea) {
+          menu.classList.remove('active');
+        }
+      });
+    }
+
+    /* DRAG & DROP DIRECT DE FICHIERS DANS LA NOTE */
+    function initNoteDragAndDrop() {
+      const textarea = document.getElementById('noteContentTextarea');
+      if (!textarea) return;
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        textarea.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          textarea.classList.add('dragover-note');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        textarea.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          textarea.classList.remove('dragover-note');
+        });
+      });
+
+      textarea.addEventListener('drop', async (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const files = e.dataTransfer.files;
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            showToast(`Upload de ${file.name}...`, 'info');
+            try {
+              const storageKey = generateStorageKey(file.name);
+              const { error } = await supabaseClient.storage.from('fichiers').upload(storageKey, file, { upsert: true });
+              if (error) throw error;
+
+              const { data: { publicUrl } } = supabaseClient.storage.from('fichiers').getPublicUrl(storageKey);
+              const ext = file.name.split('.').pop().toLowerCase();
+              const isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext);
+
+              const markdownTag = isImg ? `\n![${file.name}](${publicUrl})\n` : `\n[${file.name}](${publicUrl})\n`;
+
+              const start = textarea.selectionStart;
+              const val = textarea.value;
+              textarea.value = val.substring(0, start) + markdownTag + val.substring(start);
+              onNoteContentChange();
+              showToast(`"${file.name}" inséré dans la note`, 'success');
+              chargerFichiers();
+            } catch (err) {
+              console.error('Erreur upload note drop:', err);
+              showToast(`Erreur upload ${file.name}`, 'error');
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       GESTION DES FICHIERS (BIBLIOTHEQUE & STORAGE SUPABASE)
+       ========================================================================= */
+    function utf8ToBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToUtf8(str) {
+      try {
+        let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch (e) { return str; }
+    }
+
+    function generateStorageKey(fileName) {
+      const ext = fileName.includes('.') ? fileName.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      const ts = Date.now().toString(36);
+      const encodedName = utf8ToBase64Url(fileName);
+      return `${ts}_${encodedName}${ext ? '.' + ext : ''}`;
+    }
+
+    function decodeStorageKey(storageKey) {
+      try {
+        const withoutExt = storageKey.includes('.') ? storageKey.substring(0, storageKey.lastIndexOf('.')) : storageKey;
+        const underscoreIdx = withoutExt.indexOf('_');
+        if (underscoreIdx === -1) return storageKey;
+        const encodedPart = withoutExt.substring(underscoreIdx + 1);
+        const decoded = base64UrlToUtf8(encodedPart);
+        return decoded || storageKey;
+      } catch (e) { return storageKey; }
+    }
+
+    function formatBytes(bytes, decimals = 1) {
+      if (!bytes || bytes === 0) return '0 o';
+      const k = 1024;
+      const dm = decimals < 0 ? 0 : decimals;
+      const sizes = ['o', 'Ko', 'Mo', 'Go'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    }
+
+    function renderUiIcon(name, extraClass = '') {
+      return `<svg class="ui-icon ${extraClass}" aria-hidden="true"><use href="#ui-icon-${name}"></use></svg>`;
+    }
+
+    function getFileIcon(fileName) {
+      const ext = fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : '';
+      const iconNames = {
+        pdf: 'file', doc: 'file', docx: 'file', odt: 'file',
+        xls: 'table', xlsx: 'table', csv: 'table', ods: 'table',
+        png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', webp: 'image',
+        svg: 'design', mp3: 'audio', wav: 'audio', ogg: 'audio',
+        mp4: 'video', mov: 'video', webm: 'video',
+        zip: 'compressed', rar: 'compressed', '7z': 'compressed', tar: 'compressed', gz: 'compressed',
+        bz2: 'compressed', xz: 'compressed', zst: 'compressed',
+        txt: 'file', md: 'notes', ppt: 'file', pptx: 'file'
+      };
+      return renderUiIcon(iconNames[ext] || 'file', 'file-type-svg');
+    }
+
+    function setFilesViewMode(mode) {
+      filesViewMode = mode;
+      localStorage.setItem('app-files-view', mode);
+      document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
+      document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+      const container = document.getElementById('filesListContainer');
+      container.className = mode === 'grid' ? 'files-grid' : 'files-list';
+      afficherFichiers();
+    }
+
+    function afficherSkeletonFichiers() {
+      const container = document.getElementById('filesListContainer');
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        html += `
+          <div class="skeleton-card">
+            <div class="skeleton-line title" style="width: 50%;"></div>
+            <div class="skeleton-line subtitle"></div>
+            <div class="skeleton-line date"></div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    let isLoadingFiles = false;
+    let filesLoadError = false;
+    let sharedFavoritesLoaded = false;
+    const sharedFavoriteFileKeys = new Set();
+
+    async function chargerFavorisFichiers() {
+      if (!supabaseClient) {
+        sharedFavoritesLoaded = false;
+        afficherNoticeFavorisPartages();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('shared_file_favorites')
+          .select('file_key');
+        if (error) throw error;
+        sharedFavoriteFileKeys.clear();
+        (data || []).forEach(row => sharedFavoriteFileKeys.add(row.file_key));
+        sharedFavoritesLoaded = true;
+        document.getElementById('sharedFavoritesNotice').hidden = true;
+        mettreAJourFavorisFichiersSidebar();
+        afficherFichiers();
+        afficherTableauDeBord();
+      } catch (err) {
+        sharedFavoritesLoaded = false;
+        console.error('Erreur chargement des favoris de fichiers:', err);
+        afficherNoticeFavorisPartages();
+        mettreAJourFavorisFichiersSidebar();
+        afficherFichiers();
+      }
+    }
+
+    function mettreAJourFavorisFichiersSidebar() {
+      const container = document.getElementById('sidebarFavoriteFilesList');
+      if (!container) return;
+
+      const favoriteFiles = storedFiles.filter(file => sharedFavoriteFileKeys.has(file.name));
+      if (favoriteFiles.length === 0) {
+        container.innerHTML = '<div class="sidebar-empty-message">Aucun fichier favori</div>';
+        return;
+      }
+
+      container.innerHTML = favoriteFiles.map(file => {
+        const name = decodeStorageKey(file.name);
+        return `
+          <button type="button" class="sidebar-sub-item sidebar-favorite-file"
+                  onclick="ouvrirFavoriFichier('${escapeHtml(file.name)}')"
+                  title="${escapeHtml(name)}">
+            ${getFileIcon(name)}
+            <span>${escapeHtml(name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function ouvrirFavoriFichier(fileKey) {
+      const fileIndex = storedFiles.findIndex(file => file.name === fileKey);
+      if (fileIndex < 0) {
+        chargerFichiers();
+        return;
+      }
+
+      switchMainTab('files');
+      resetFileSearch(false);
+      filtrerFichiersParCategorie('all');
+      selectedFileIdx = fileIndex;
+      afficherFichiers();
+      requestAnimationFrame(() => {
+        const fileCard = document.getElementById(`fileCard-${fileIndex}`);
+        if (fileCard) {
+          fileCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          fileCard.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    function afficherNoticeFavorisPartages() {
+      const notice = document.getElementById('sharedFavoritesNotice');
+      if (notice) notice.hidden = false;
+    }
+
+    async function chargerFichiers() {
+      if (isLoadingFiles) return;
+      await chargerCorbeille();
+      if (!supabaseClient) {
+        showToast('Impossible d’actualiser : Supabase est indisponible.', 'error');
+        return;
+      }
+      isLoadingFiles = true;
+      filesLoadError = false;
+      afficherTableauDeBord();
+      const refreshButton = document.getElementById('refreshFilesBtn');
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.setAttribute('aria-busy', 'true');
+        refreshButton.classList.add('is-loading');
+      }
+      if (storedFiles.length === 0) afficherSkeletonFichiers();
+      try {
+        const { data, error } = await supabaseClient.storage.from('fichiers').list('', {
+          limit: 100,
+          offset: 0,
+          sortBy: { column: 'created_at', order: 'desc' }
+        });
+        if (error) throw error;
+        allStoredFiles = (data || []).filter(f => f.name !== '.emptyFolderPlaceholder');
+        storedFiles = allStoredFiles.filter(file => !itemEstDansCorbeille('file', file.name));
+        filesLoadError = false;
+        await chargerFavorisFichiers();
+        mettreAJourFavorisFichiersSidebar();
+        afficherCorbeille();
+        document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+        document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+        afficherFichiers();
+      } catch (err) {
+        filesLoadError = true;
+        console.error('Erreur chargement fichiers:', err);
+        showToast('Erreur chargement des fichiers', 'error');
+        if (storedFiles.length === 0) {
+          document.getElementById('filesListContainer').innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Chargement impossible. Réessayez avec Actualiser.</div>';
+        }
+      } finally {
+        isLoadingFiles = false;
+        afficherTableauDeBord();
+        if (refreshButton) {
+          refreshButton.disabled = false;
+          refreshButton.removeAttribute('aria-busy');
+          refreshButton.classList.remove('is-loading');
+        }
+      }
+    }
+
+    let activeFileFilter = 'all';
+    let fileSearchQuery = '';
+
+    function onFileSearch(val) {
+      fileSearchQuery = (val || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clearFileSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', fileSearchQuery.length === 0);
+      afficherFichiers();
+    }
+
+    function resetFileSearch(shouldRender = true) {
+      fileSearchQuery = '';
+      const input = document.getElementById('fileSearchInput');
+      const clearBtn = document.getElementById('clearFileSearchBtn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (shouldRender) afficherFichiers();
+    }
+
+    function filtrerFichiersParCategorie(cat) {
+      activeFileFilter = cat;
+      document.querySelectorAll('.sidebar-filter-btn').forEach(button => {
+        const selected = button.dataset.fileFilter === cat;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      afficherFichiers();
+    }
+
+    function afficherFichiers() {
+      const container = document.getElementById('filesListContainer');
+      const filesBadge = document.getElementById('filesCountBadge');
+      const filesTriees = [...storedFiles].sort((a, b) => {
+        const aFavorite = sharedFavoriteFileKeys.has(a.name) ? 1 : 0;
+        const bFavorite = sharedFavoriteFileKeys.has(b.name) ? 1 : 0;
+        return bFavorite - aFavorite;
+      });
+      let filesToDisplay = filesTriees;
+
+      if (activeFileFilter === 'favorites') {
+        filesToDisplay = filesTriees.filter(file => sharedFavoriteFileKeys.has(file.name));
+      } else if (activeFileFilter !== 'all') {
+        const extensionsMap = {
+          image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'],
+          doc: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'md', 'csv', 'ppt', 'pptx'],
+          compressed: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'zst']
+        };
+        const allowedExts = extensionsMap[activeFileFilter] || [];
+        filesToDisplay = filesTriees.filter(f => {
+          const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
+          return allowedExts.includes(ext);
+        });
+      }
+
+      if (fileSearchQuery) {
+        filesToDisplay = filesToDisplay.filter(f => {
+          const decodedName = decodeStorageKey(f.name).toLowerCase();
+          return decodedName.includes(fileSearchQuery);
+        });
+      }
+
+      if (filesBadge) {
+        const isFiltered = activeFileFilter !== 'all' || fileSearchQuery.length > 0;
+        filesBadge.textContent = isFiltered
+          ? `${filesToDisplay.length} / ${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`
+          : `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+      }
+
+      if (filesToDisplay.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">${fileSearchQuery ? 'Aucun fichier ne correspond à votre recherche' : 'Aucun fichier dans cette vue'}</div>`;
+        return;
+      }
+
+      container.innerHTML = filesToDisplay.map((f, i) => {
+        const realIdx = storedFiles.indexOf(f);
+        const originalName = decodeStorageKey(f.name);
+        const sizeStr = f.metadata && f.metadata.size ? formatBytes(f.metadata.size) : 'Taille inconnue';
+        const dateStr = f.created_at ? new Date(f.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+        const isSelected = selectedFileIdx === realIdx;
+        const isFavorite = sharedFavoriteFileKeys.has(f.name);
+
+        return `
+          <div class="file-card ${isSelected ? 'selected' : ''}"
+               id="fileCard-${realIdx}"
+               tabindex="-1"
+               onclick="selectionnerFichier(${realIdx}, event)"
+               ondblclick="ouvrirFichierParIndex(${realIdx})"
+               draggable="true"
+               data-file-index="${realIdx}">
+            <div class="file-left">
+              <span class="file-type-icon">${getFileIcon(originalName)}</span>
+              <div class="file-details">
+                <div class="file-name" title="${escapeHtml(originalName)}">${escapeHtml(originalName)}</div>
+                <div class="file-meta">
+                  <span>${sizeStr}</span>
+                  <span>•</span>
+                  <span>${dateStr}</span>
+                </div>
+              </div>
+            </div>
+            <div class="file-actions" onclick="event.stopPropagation()">
+              <button class="btn-file-action ${isFavorite ? 'favorite-active' : ''}" onclick="toggleSharedFileFavorite(${realIdx}, this)" title="${isFavorite ? 'Retirer des favoris partagés' : 'Ajouter aux favoris partagés'}" aria-label="${isFavorite ? 'Retirer des favoris partagés' : 'Ajouter aux favoris partagés'}" aria-pressed="${isFavorite}">${renderUiIcon('pin')}</button>
+              <button class="btn-file-action primary" onclick="ouvrirFichierParIndex(${realIdx})" title="Aperçu (ou Espace)" aria-label="Aperçu"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-eye"></use></svg></button>
+              <button class="btn-file-action" onclick="copierLienFichierParIndex(${realIdx})" title="Copier le lien" aria-label="Copier le lien"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-link"></use></svg></button>
+              <button class="btn-file-action" onclick="telechargerFichierParIndex(${realIdx})" title="Télécharger" aria-label="Télécharger"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-download"></use></svg></button>
+              <button class="btn-file-action btn-file-delete" onclick="supprimerFichierParIndex(${realIdx})" title="Supprimer" aria-label="Supprimer"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-trash"></use></svg></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('.file-card[draggable="true"]').forEach(card=>card.addEventListener('dragstart',event=>{
+        const file=storedFiles[Number(card.dataset.fileIndex)]; if(!file||!event.dataTransfer)return;
+        const name=decodeStorageKey(file.name), {data:{publicUrl}}=supabaseClient.storage.from('fichiers').getPublicUrl(file.name);
+        const ext=name.includes('.')?name.split('.').pop().toLowerCase():'';
+        event.dataTransfer.setData('text/plain',['jpg','jpeg','png','gif','webp','svg'].includes(ext)?`![${name}](${publicUrl})`:`[${name}](${publicUrl})`);
+      }));
+    }
+
+    async function toggleSharedFileFavorite(idx, button) {
+      const file = storedFiles[idx];
+      if (!file || !sharedFavoritesLoaded) {
+        afficherNoticeFavorisPartages();
+        showToast('Les favoris partagés nécessitent la configuration SQL Supabase.', 'error');
+        return;
+      }
+      button.disabled = true;
+      const isFavorite = sharedFavoriteFileKeys.has(file.name);
+      try {
+        const result = isFavorite
+          ? await supabaseClient.from('shared_file_favorites').delete().eq('file_key', file.name)
+          : await supabaseClient.from('shared_file_favorites').insert({ file_key: file.name });
+        if (result.error) throw result.error;
+        if (isFavorite) sharedFavoriteFileKeys.delete(file.name);
+        else sharedFavoriteFileKeys.add(file.name);
+        mettreAJourFavorisFichiersSidebar();
+        afficherFichiers();
+        afficherTableauDeBord();
+      } catch (err) {
+        console.error('Erreur mise à jour favori de fichier:', err);
+        showToast('Impossible de modifier ce favori partagé.', 'error');
+        button.disabled = false;
+      }
+    }
+
+    function selectionnerFichier(idx, event) {
+      if (event) event.stopPropagation();
+      selectedFileIdx = idx;
+      document.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`fileCard-${idx}`);
+      if (activeCard) activeCard.classList.add('selected');
+    }
+
+    function ouvrirFichierParIndex(idx) {
+      const fileObj = storedFiles[idx];
+      if (!fileObj) return;
+
+      currentViewerFileIdx = idx;
+      selectedFileIdx = idx;
+      const originalName = decodeStorageKey(fileObj.name);
+      const sizeStr = fileObj.metadata && fileObj.metadata.size ? formatBytes(fileObj.metadata.size) : '';
+      const dateStr = fileObj.created_at ? new Date(fileObj.created_at).toLocaleDateString('fr-FR') : '';
+
+      document.getElementById('viewerFileName').textContent = originalName;
+      document.getElementById('viewerFileMeta').textContent = `${sizeStr} • Ajouté le ${dateStr}`;
+
+      const { data: { publicUrl } } = supabaseClient.storage.from('fichiers').getPublicUrl(fileObj.name);
+
+      document.getElementById('viewerBtnDownload').onclick = () => telechargerFichierParIndex(idx);
+      document.getElementById('viewerBtnCopyLink').onclick = () => copierLienFichierParIndex(idx);
+
+      const contentBox = document.getElementById('viewerContent');
+      const ext = originalName.includes('.') ? originalName.split('.').pop().toLowerCase() : '';
+
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
+        contentBox.innerHTML = `<div style="text-align:center;"><img src="${publicUrl}" style="max-width:100%;max-height:70vh;border-radius:8px;"></div>`;
+      } else if (ext === 'pdf') {
+        contentBox.innerHTML = `<iframe src="${publicUrl}" style="width:100%;height:70vh;border:none;border-radius:8px;"></iframe>`;
+      } else if (['mp4', 'webm', 'mov'].includes(ext)) {
+        contentBox.innerHTML = `<video controls style="width:100%;max-height:70vh;border-radius:8px;"><source src="${publicUrl}"></video>`;
+      } else if (['mp3', 'wav', 'ogg'].includes(ext)) {
+        contentBox.innerHTML = `<div style="padding:40px;text-align:center;"><audio controls style="width:100%;max-width:500px;"><source src="${publicUrl}"></audio></div>`;
+      } else {
+        contentBox.innerHTML = `
+          <div style="text-align:center;padding:50px 20px;">
+            <div class="file-preview-icon" style="margin-bottom:12px;">${getFileIcon(originalName)}</div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:8px;">${escapeHtml(originalName)}</div>
+            <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Aperçu direct non disponible.</p>
+            <button class="btn btn-primary" onclick="telechargerFichierParIndex(${idx})"><svg class="ui-icon" aria-hidden="true"><use href="#ui-icon-download"></use></svg> Télécharger</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('fileViewerModal').classList.remove('hidden'); document.getElementById('fileViewerModal').classList.add('flex');
+    }
+
+    function fermerVisualiseur() {
+      document.getElementById('fileViewerModal').classList.add('hidden'); document.getElementById('fileViewerModal').classList.remove('flex');
+      currentViewerFileIdx = null;
+    }
+
+    async function telechargerFichierParIndex(idx) {
+      const fileObj = storedFiles[idx];
+      if (!fileObj) return;
+      const originalName = decodeStorageKey(fileObj.name);
+      try {
+        const { data, error } = await supabaseClient.storage.from('fichiers').download(fileObj.name);
+        if (error) throw error;
+        const url = URL.createObjectURL(data);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = originalName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Téléchargement lancé', 'success');
+      } catch (err) {
+        showToast('Erreur: ' + err.message, 'error');
+      }
+    }
+
+    function copierLienFichierParIndex(idx) {
+      const fileObj = storedFiles[idx];
+      if (!fileObj) return;
+      const { data: { publicUrl } } = supabaseClient.storage.from('fichiers').getPublicUrl(fileObj.name);
+      navigator.clipboard.writeText(publicUrl).then(() => {
+        showToast('Lien copié !', 'success');
+      }).catch(() => {
+        showToast('Erreur copie lien', 'error');
+      });
+    }
+
+    function supprimerFichierParIndex(idx) {
+      const fileObj = storedFiles[idx];
+      if (!fileObj) return;
+      if (!trashLoaded) {
+        showToast('La corbeille n’est pas disponible. La suppression a été annulée.', 'error');
+        return;
+      }
+
+      const fileName = fileObj.name;
+      const displayName = decodeStorageKey(fileName);
+      const pendingKey = `file:${fileName}`;
+      if (pendingDeletions.has(pendingKey)) return;
+      const pendingDeletion = { timer: null };
+      pendingDeletions.set(pendingKey, pendingDeletion);
+
+      storedFiles.splice(idx, 1);
+      mettreAJourFavorisFichiersSidebar();
+      document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+      document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+      if (currentViewerFileIdx === idx) fermerVisualiseur();
+      afficherFichiers();
+      afficherTableauDeBord();
+
+      (async () => {
+        try {
+          await enregistrerElementCorbeille('file', fileName);
+          pendingDeletion.timer = setTimeout(() => pendingDeletions.delete(pendingKey), 5000);
+          showToast(`Fichier "${displayName.slice(0, 16)}" déplacé dans la corbeille`, 'info', {
+            text: 'Annuler',
+            countdown: 5000,
+            duration: 5000,
+            danger: true,
+            onClick: async () => {
+              clearTimeout(pendingDeletion.timer);
+              try {
+                await retirerElementCorbeille('file', fileName);
+                pendingDeletions.delete(pendingKey);
+                storedFiles.splice(Math.min(idx, storedFiles.length), 0, fileObj);
+                mettreAJourFavorisFichiersSidebar();
+                document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+                document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+                afficherFichiers();
+                afficherTableauDeBord();
+                showToast('Suppression annulée', 'success');
+              } catch (err) {
+                pendingDeletions.delete(pendingKey);
+                console.error('Erreur annulation de mise à la corbeille:', err);
+                showToast('Impossible d’annuler ; le fichier reste dans la corbeille.', 'error');
+              }
+            }
+          });
+        } catch (err) {
+          pendingDeletions.delete(pendingKey);
+          console.error('Erreur mise à la corbeille du fichier:', err);
+          storedFiles.splice(Math.min(idx, storedFiles.length), 0, fileObj);
+          document.getElementById('sidebarFilesCount').textContent = storedFiles.length;
+          document.getElementById('filesCountBadge').textContent = `${storedFiles.length} fichier${storedFiles.length > 1 ? 's' : ''}`;
+          mettreAJourFavorisFichiersSidebar();
+          afficherFichiers();
+          afficherTableauDeBord();
+          showToast('Impossible de déplacer le fichier dans la corbeille.', 'error');
+        }
+      })();
+    }
+
+    /* =========================================================================
+       UPLOAD DE FICHIERS & GLISSER-DEPOSER GLOBAL
+       ========================================================================= */
+    async function onFileSelected(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const progressEl = document.getElementById('uploadProgress');
+      progressEl.style.display = 'block';
+      let successCount = 0;
+
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        progressEl.textContent = `⏳ Envoi de ${file.name} (${i + 1}/${fileList.length})...`;
+        try {
+          const storageKey = generateStorageKey(file.name);
+          const { error } = await supabaseClient.storage.from('fichiers').upload(storageKey, file, { upsert: true });
+          if (error) throw error;
+          successCount++;
+        } catch (err) {
+          console.error(`Erreur upload ${file.name}:`, err);
+          showToast(`Erreur ${file.name}`, 'error');
+        }
+      }
+
+      progressEl.style.display = 'none';
+      if (successCount > 0) {
+        showToast(`${successCount} fichier(s) uploadé(s) !`, 'success');
+        chargerFichiers();
+      }
+    }
+
+    function initDragAndDrop() {
+      const dropZone = document.getElementById('dropZone');
+      const globalOverlay = document.getElementById('globalDropOverlay');
+
+      if (dropZone) {
+        ['dragenter', 'dragover'].forEach(n => dropZone.addEventListener(n, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+        ['dragleave', 'drop'].forEach(n => dropZone.addEventListener(n, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+        dropZone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) onFileSelected(e.dataTransfer.files);
+        });
+      }
+
+      // Micro-interaction plein écran lors du glisser-déposer
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+          dragCounter++;
+          globalOverlay.classList.remove('hidden'); globalOverlay.classList.add('flex');
+        }
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          globalOverlay.classList.add('hidden'); globalOverlay.classList.remove('flex');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => { e.preventDefault(); });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        globalOverlay.classList.add('hidden'); globalOverlay.classList.remove('flex');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          // Si on n'est pas dans le textarea d'une note
+          if (e.target.id !== 'noteContentTextarea') {
+            switchMainTab('files');
+            onFileSelected(e.dataTransfer.files);
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       GESTES MOBILES (SWIPE SUR LES NOTES) & FAB
+       ========================================================================= */
+    function initMobileSwipeActions() {
+      const cards = document.querySelectorAll('.note-card-wrapper');
+      cards.forEach(wrapper => {
+        const card = wrapper.querySelector('.note-card');
+        const noteId = wrapper.dataset.noteId;
+        let startX = 0;
+        let currentX = 0;
+
+        card.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          currentX = e.touches[0].clientX;
+          const diff = currentX - startX;
+          if (Math.abs(diff) > 20) {
+            card.style.transform = `translateX(${diff * 0.6}px)`;
+          }
+        }, { passive: true });
+
+        card.addEventListener('touchend', () => {
+          const diff = currentX - startX;
+          card.style.transition = 'transform 0.2s ease';
+          card.style.transform = 'translateX(0)';
+          setTimeout(() => { card.style.transition = ''; }, 200);
+
+          // Swipe gauche (> 70px) : Supprimer
+          if (diff < -70) {
+            supprimerNote(noteId);
+          }
+          // Swipe droite (> 70px) : Épingler / Désépingler
+          else if (diff > 70) {
+            togglePinNote(noteId);
+          }
+          startX = 0;
+          currentX = 0;
+        });
+      });
+    }
+
+    function onFabClick() {
+      if (activeMainTab === 'notes') {
+        creerNouvelleNote();
+      } else if (activeMainTab === 'files') {
+        document.getElementById('fileUploadInput').click();
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =========================================================================
+       RACCOURCIS CLAVIER & INITIALISATION
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle=document.getElementById('themeToggle'); if(themeToggle) themeToggle.addEventListener('click',cycleThemeMobile);
+      switchMainTab('dashboard');
+      initDragAndDrop();
+      initNoteDragAndDrop();
+      initFloatingBubbleMenu();
+      setFilesViewMode(filesViewMode);
+
+      if (supabaseClient) {
+        chargerCorbeille().then(() => {
+          chargerNotes();
+          chargerFichiers();
+        });
+      }
+
+      // GESTION GLOBALE DES TOUCHES
+      window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        const isEditingText = activeTag === 'input' || activeTag === 'textarea';
+
+        // 1. Ctrl+K ou Cmd+K : Command Palette
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const overlay = document.getElementById('commandPaletteOverlay');
+          if (!overlay.classList.contains('hidden')) fermerCommandPalette();
+          else ouvrirCommandPalette();
+          return;
+        }
+
+        // 2. Navigation clavier dans la Command Palette
+        const paletteOverlay = document.getElementById('commandPaletteOverlay');
+        if (!paletteOverlay.classList.contains('hidden')) {
+          const maxIdx = Math.min(commandPaletteItems.length, 30) - 1;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (maxIdx >= 0) {
+              commandPaletteSelectedIndex = commandPaletteSelectedIndex < maxIdx ? commandPaletteSelectedIndex + 1 : 0;
+              updateCommandSelectionUI(true);
+            }
+            return;
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (maxIdx >= 0) {
+              commandPaletteSelectedIndex = commandPaletteSelectedIndex > 0 ? commandPaletteSelectedIndex - 1 : maxIdx;
+              updateCommandSelectionUI(true);
+            }
+            return;
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            executeCommandItem(commandPaletteSelectedIndex);
+            return;
+          }
+        }
+
+        // 3. Espace (Quick Look style macOS) pour les fichiers
+        if (e.key === ' ' && !isEditingText) {
+          const viewerModal = document.getElementById('fileViewerModal');
+          if (!viewerModal.classList.contains('hidden')) {
+            e.preventDefault();
+            fermerVisualiseur();
+          } else if (selectedFileIdx !== null && activeMainTab === 'files') {
+            e.preventDefault();
+            ouvrirFichierParIndex(selectedFileIdx);
+          }
+          return;
+        }
+
+        // 4. Ctrl+S : Sauvegarder
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          sauvegarderNoteImmediate();
+          return;
+        }
+
+        // 5. Échap : Fermer les fenêtres ouvertes
+        if (e.key === 'Escape') {
+          quitterPleinEcranNote();
+          fermerVisualiseur();
+          fermerCommandPalette();
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        sauvegarderNoteImmediate();
+      });
+    });
+  </script>
+</body>
+</html>
